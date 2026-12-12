@@ -23,8 +23,8 @@ export function Logo({ size = 26 }: { size?: number }) {
 
 type Item = { href: string; label: string; icon: IconName; match: (p: string) => boolean };
 
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-const SLASH = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1" ? "/" : ""; // the static copy is exported with trailing slashes
+export const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+export const SLASH = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1" ? "/" : ""; // the static copy is exported with trailing slashes
 
 export default function Nav({ nav, onMenu, hasOutline }: { nav: NavData; onMenu: () => void; hasOutline: boolean }) {
   const pathname = usePathname();
@@ -94,6 +94,7 @@ export default function Nav({ nav, onMenu, hasOutline }: { nav: NavData; onMenu:
         resume-href={resume ? `${BASE}${resume.href}${SLASH}` : undefined}
         resume-label={resume?.title}
       />
+      <kr-lantern world="rag" />
       <span className="grow" />
       <button type="button" className="search-btn" onClick={() => window.dispatchEvent(new Event(PALETTE_EVENT))} aria-label="Search">
         <Icon name="search" size={15} />

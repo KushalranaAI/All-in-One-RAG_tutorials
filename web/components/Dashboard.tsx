@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import type { Place } from "@/app/design/world.js";
 import { type Nav, allLessons, dayLabel, projectId } from "@/lib/nav";
 import { streak, useProgress } from "@/lib/progress";
 import { useConnection } from "@/lib/ai/settings";
 import { useAI } from "./ai/AIProvider";
 import Mermaid from "./Mermaid";
+import { BASE, SLASH } from "./Nav";
 import { ProjectCard } from "./ProjectsList";
 import Icon, { type IconName, sectionIcon } from "./ui/Icon";
 import Ring from "./ui/Ring";
@@ -105,6 +107,22 @@ export default function Dashboard({ nav }: { nav: Nav }) {
   const started = done.length > 0 || !!p.last;
   const pct = total ? done.length / total : 0;
 
+  // The world map: one stop per day, lit once that day is done. Pip stands on the next unfinished day.
+  const places = useMemo<Place[]>(() => lessons.map((l) => ({ id: l.id, title: l.title, href: `${BASE}${l.href}${SLASH}`, done: p.done[l.id] ? 1 : 0, total: 1 })), [lessons, p.done]);
+  const world = useRef<HTMLElement & { places: Place[] }>(null);
+  const here = first?.id;
+  useEffect(() => {
+    // Wait for the element (Family.tsx loads it after hydration): a property set earlier would hide its own `places` setter.
+    // `here` is set as an attribute by hand: once drawn, the element has a `here` property and React would write to that instead.
+    void customElements.whenDefined("kr-world").then(() => {
+      const el = world.current;
+      if (!el) return;
+      if (here) el.setAttribute("here", here);
+      else el.removeAttribute("here");
+      el.places = places;
+    });
+  }, [places, here]);
+
   return (
     <div className="dashboard">
       <section className="hero">
@@ -135,6 +153,13 @@ export default function Dashboard({ nav }: { nav: Nav }) {
         </div>
         <HeroDiagram />
       </section>
+
+      <kr-world
+        ref={world}
+        current="rag"
+        resume-href={first ? `${BASE}${first.href}${SLASH}` : undefined}
+        resume-label={first ? `${dayLabel(first.order)}: ${first.title}` : undefined}
+      />
 
       <section>
         <h2 className="section-title">Four ways in</h2>

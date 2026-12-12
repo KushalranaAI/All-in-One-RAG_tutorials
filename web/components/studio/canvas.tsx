@@ -5,6 +5,7 @@ import { poolOf } from "@/lib/studio/simulate";
 import { memo } from "react";
 import { KINDS, TIERS } from "@/lib/studio/catalog";
 import type { NodeKind, NodeParams, NodeStats } from "@/lib/studio/types";
+import { Packet } from "@/components/ui/Packet";
 
 export const KIND_ICON: Record<NodeKind, LucideIcon> = {
   input: MessageSquare,
@@ -132,9 +133,9 @@ export function StudioEdgeView({ id, sourceX, sourceY, targetX, targetY, sourceP
     <>
       <BaseEdge id={id} path={path} markerEnd={markerEnd} className={`se${data?.active ? " active" : ""}${selected ? " sel" : ""}`} style={{ strokeWidth: width }} />
       {data?.active && (
-        <circle r={5} className="se-packet">
+        <Packet who="fetch" size={18}>
           <animateMotion dur="0.7s" repeatCount="indefinite" path={path} />
-        </circle>
+        </Packet>
       )}
       {data?.showWeight && (
         <EdgeLabelRenderer>

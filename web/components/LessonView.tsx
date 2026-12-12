@@ -13,6 +13,7 @@ import Notes from "./lesson/Notes";
 import Quiz from "./lesson/Quiz";
 import Toc from "./lesson/Toc";
 import Markdown from "./Markdown";
+import { BASE, SLASH } from "./Nav";
 import MarkComplete from "./progress/MarkComplete";
 import RunPanel from "./RunPanel";
 import Icon, { type IconName } from "./ui/Icon";
@@ -29,6 +30,7 @@ type Props = {
   summary: string;
   overview: React.ReactNode;
   body: string;
+  recall: { cues: string[]; qa: [string, string][] }; // what the recall card checks against (cuesFromMarkdown, on the server)
   widgets: string[];
   lab: LabData;
   code: Snippet[];
@@ -41,7 +43,7 @@ type Props = {
 };
 
 export default function LessonView(props: Props) {
-  const { id, href, title, sectionTitle, summary, overview, body, widgets, lab, code, library, run, commands, exercises, exercisesTitle, next } = props;
+  const { id, href, title, sectionTitle, summary, overview, body, recall, widgets, lab, code, library, run, commands, exercises, exercisesTitle, next } = props;
   const steps = useMemo(
     () =>
       [
@@ -157,14 +159,28 @@ export default function LessonView(props: Props) {
 
         {step === "learn" && (
           <div className="with-toc">
-            <div id="lesson-learn" className="learn-col"><Markdown>{body}</Markdown></div>
+            <div id="lesson-learn" className="learn-col">
+              <kr-guide className="kr-announce" name="pip" say="Read this one so you can explain it. At the end I'll ask you to tell it back to me, before you see the key points." />
+              <Markdown>{body}</Markdown>
+              <kr-recall
+                world="rag"
+                lesson-id={id}
+                title={title}
+                href={`${BASE}${href}${SLASH}`}
+                // Set as attributes by hand: the element also has `cues` and `qa` properties, and React would write these JSON strings to them.
+                ref={(el: HTMLElement | null) => {
+                  el?.setAttribute("cues", JSON.stringify(recall.cues));
+                  el?.setAttribute("qa", JSON.stringify(recall.qa));
+                }}
+              />
+            </div>
             <Toc rootId="lesson-learn" />
           </div>
         )}
 
         {step === "try" && (
           <div>
-            <p className="muted">These run the course&apos;s own algorithms in your browser, on the Nimbus Cloud handbook the lessons use. Change the inputs and watch what happens.</p>
+            <kr-guide className="kr-host" name="fetch" size={84}>These run the course&apos;s own algorithms in your browser, on the Nimbus Cloud handbook the lessons use. Change the inputs and watch what happens.</kr-guide>
             {widgets.map((w) => {
               const Widget = WIDGETS[w];
               return Widget ? (

@@ -8,6 +8,7 @@ import Icon, { type IconName, sectionIcon } from "@/components/ui/Icon";
 import { widgetsForDay } from "@/components/widgets";
 import { flatLessons, getCode, getLabData, getLesson, getProjects, getSections } from "@/lib/content";
 import { dayLabel } from "@/lib/nav";
+import { cuesFromMarkdown } from "@/app/design/world.js";
 
 export function generateStaticParams() {
   return flatLessons().map((l) => ({ section: l.section, topic: l.slug }));
@@ -103,6 +104,7 @@ export default async function LessonPage({ params }: { params: Promise<{ section
         summary={lesson.summary}
         overview={overview}
         body={lesson.body}
+        recall={cuesFromMarkdown(lesson.body)}
         widgets={widgets}
         lab={widgets.length ? getLabData() : { docs: [], evalSet: [] }}
         code={code}

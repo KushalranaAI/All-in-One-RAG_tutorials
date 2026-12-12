@@ -4,6 +4,7 @@ import "./globals.css";
 import "./design/base.css";
 import "katex/dist/katex.min.css";
 import "highlight.js/styles/github-dark-dimmed.css";
+import "./design/lantern.css"; // last: the shared Lantern skin
 import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
 import AppShell from "@/components/AppShell";
