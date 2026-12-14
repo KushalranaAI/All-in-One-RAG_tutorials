@@ -2,7 +2,9 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 import "./design/base.css";
-import "katex/dist/katex.min.css";
+// rehype-katex renders with its own KaTeX copy; its stylesheet must match that copy or sub/superscripts lose their size
+// If this path stops resolving, npm has merged the two copies: go back to "katex/dist/katex.min.css".
+import "../node_modules/rehype-katex/node_modules/katex/dist/katex.min.css";
 import "highlight.js/styles/github-dark-dimmed.css";
 import "./design/lantern.css"; // last: the shared Lantern skin
 import type { Metadata, Viewport } from "next";

@@ -202,7 +202,7 @@ export default function InteractiveMap({ nav }: { nav: Nav }) {
               })}
             </svg>
           </div>
-          <p className="imap-hint muted small"><Icon name="lightbulb" size={14} /> {node ? "Click the box again (or press Esc) to go back to the overview." : "Click any box to see what it is, how it works, why it exists and how to change it."}</p>
+          <p className="imap-hint muted small"><Icon name="lightbulb" size={14} /> <span>{node ? "Click the box again (or press Esc) to go back to the overview." : "Click any box to see what it is, how it works, why it exists and how to change it."}<span className="imap-swipe"> Swipe sideways to see the whole diagram.</span></span></p>
         </div>
 
         <aside className="imap-panel card" ref={panel} aria-live="polite" aria-label="Explanation">

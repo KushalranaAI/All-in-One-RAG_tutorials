@@ -28,6 +28,7 @@ import { PRESETS, dayPath, presetById, type Preset } from "@/lib/studio/presets"
 import { poolOf, simulate } from "@/lib/studio/simulate";
 import { GPUS, MODELS, replicasFor } from "@/lib/studio/sizing";
 import type { NodeKind, NodeParams, SimResult, StudioGraph, Tier } from "@/lib/studio/types";
+import { BASE, SLASH } from "../Nav";
 import { KIND_ICON, edgeTypes, nodeTypes, type RunStatus, type StudioFlowEdge, type StudioFlowNode } from "./canvas";
 import "./studio.css";
 
@@ -300,6 +301,8 @@ function Studio() {
 
   return (
     <div className="studio">
+      {/* below 900px the canvas and its side panels do not fit: say so, with a way back to the lessons */}
+      <kr-desktop-only what="The Studio" back-href={`${BASE}/learn/week-1${SLASH}`} back-label="Back to the lessons" />
       <div className="studio-bar">
         <button className="btn small" onClick={() => setShowPresets(true)}>
           <LayoutTemplate size={14} /> {preset ? preset.title : "Custom design"}

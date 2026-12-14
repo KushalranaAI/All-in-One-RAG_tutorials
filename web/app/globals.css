@@ -923,3 +923,46 @@ details.module:target { border-color: var(--brand-solid); box-shadow: 0 0 0 1px 
 .pathguide-here { align-self: flex-start; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-strong); }
 .pathguide-family { margin: 16px 0 0; max-width: 760px; line-height: 1.55; }
 .pathguide-family a { font-weight: 600; }
+
+/* ---------------------------------------------------------------- small screens (phones and tablets)
+   Rules of the family (design/INTEGRATION.md, "Small screens"): the page never scrolls sideways, columns stack,
+   the top bar stays on one row and tap targets are at least 40px. Selectors start with ".app" where base.css,
+   which loads after this file, styles the same class. Nothing in the media queries applies above 1000px. */
+.widget-frame > header, .widget-head { flex-wrap: wrap; }
+.imap-swipe { display: none; }
+@media (max-width: 900px) {
+  .step, .lab-item, .filter-chip, .app .chip-btn, .app .btn.sm, .app .segmented button, .tk-flow button { min-height: 40px; }
+  .nav-section li a { min-height: 40px; align-items: center; }
+  .app .nav nav a, .app .nav .brand, .app .nav .ai-chip, .app .nav .nav-progress { min-height: 40px; }
+  .app .nav .search-btn { height: 40px; }
+  .app .nav .ai-chip { white-space: nowrap; }
+  .app .nav .brand span { display: none; } /* the section links, two switchers and four tools leave no room for the name */
+  kr-roadmaps::part(button) { height: 40px; }
+  .app .icon-btn, .app .icon-btn.sm, .check { width: 40px; height: 40px; }
+  a.pill { min-height: 32px; padding-inline: 12px; }
+  .imap-select select, .widget select, .filters select { min-height: 40px; }
+  .imap-swipe { display: inline; }
+  .eyebrow a { display: inline-block; padding: 11px 0; margin: -11px 0; }
+  .app input[type="range"] { height: 40px; }
+  .sim-input input, .pipeline summary { min-height: 40px; }
+  .lab-search { height: 40px; }
+  .lab-search input { align-self: stretch; }
+  .step-nav { flex-wrap: wrap; }
+  .card.milestone { display: grid; } /* base.css sets .card to block, which ran the title into the description */
+}
+@media (max-width: 1000px) {
+  /* the hosted banner pushes the top bar down, so the course drawer starts at the top of the screen instead of under it */
+  .hosted-banner ~ .app-body .outline { top: 0; }
+}
+@media (max-width: 760px) {
+  .tk { grid-template-columns: minmax(0, 1fr); }
+  .tk .tk-tabs { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .tk .tk-panel { padding: 16px; }
+}
+@media (max-width: 640px) {
+  /* top bar: one row; the section links scroll sideways in their own strip (base.css), every control is 40px tall */
+  .app .nav nav { padding-right: 14px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 14px), transparent); }
+  .app .nav nav a { flex: none; padding: 7px 9px; }
+  .app .nav .icon-btn { width: 36px; }
+  .prevnext { grid-template-columns: minmax(0, 1fr); }
+}
