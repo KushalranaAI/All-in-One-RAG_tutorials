@@ -1,0 +1,12 @@
+# The Day 30 image is built with this folder as its context and `COPY . .`.
+# Anything not listed here ends up in an image layer, so secrets go first.
+.env
+.env.*
+!.env.example
+.git
+.venv
+.rag_index
+__pycache__
+web/node_modules
+web/.next
+web/out

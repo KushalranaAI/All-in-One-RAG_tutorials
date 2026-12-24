@@ -2,14 +2,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef } from "react";
+import { PATH, PRODUCT } from "@/lib/brand";
 import { allLessons, type Nav as NavData } from "@/lib/nav";
-import { streak, useProgress } from "@/lib/progress";
+import { useProgress } from "@/lib/progress";
 import { useAI } from "./ai/AIProvider";
 import { PALETTE_EVENT } from "./CommandPalette";
 import ThemeToggle from "./ThemeToggle";
 import Icon, { type IconName } from "./ui/Icon";
 
-/** The family logo tile: emerald, rounded, one glyph (here: search with a spark, i.e. retrieval). */
+/** The path's icon tile: rounded, one glyph (here: search with a spark, i.e. retrieval). */
 export function Logo({ size = 26 }: { size?: number }) {
   return (
     <svg className="logo" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
@@ -30,12 +31,11 @@ export default function Nav({ nav, onMenu, hasOutline }: { nav: NavData; onMenu:
   const pathname = usePathname();
   const ai = useAI();
   const progress = useProgress();
-  const s = streak(progress);
   const bar = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLElement>(null);
 
   const items: Item[] = [
-    { href: nav.sections[0] ? `/learn/${nav.sections[0].slug}` : "/", label: "Learn", icon: "book", match: (p) => p.startsWith("/learn") },
+    { href: nav.sections[0] ? `/learn/${nav.sections[0].slug}` : "/", label: "Lessons", icon: "book", match: (p) => p.startsWith("/learn") },
     { href: "/lab", label: "Lab", icon: "flask", match: (p) => p.startsWith("/lab") },
     { href: "/studio", label: "Studio", icon: "workflow", match: (p) => p.startsWith("/studio") },
     { href: "/map", label: "Technique map", icon: "compass", match: (p) => p.startsWith("/map") },
@@ -43,7 +43,7 @@ export default function Nav({ nav, onMenu, hasOutline }: { nav: NavData; onMenu:
     { href: "/projects", label: "Projects", icon: "rocket", match: (p) => p.startsWith("/projects") },
   ];
 
-  // What the Learn in Public switcher saves for the hub: lessons done, and the lesson to resume.
+  // What the Paths switcher saves for the hub: lessons done, and the lesson to resume.
   const lessons = useMemo(() => allLessons(nav), [nav]);
   const done = lessons.filter((l) => progress.done[l.id]).length;
   const resume = progress.last && !progress.done[progress.last.id] && progress.last.href.startsWith("/learn")
@@ -91,8 +91,8 @@ export default function Nav({ nav, onMenu, hasOutline }: { nav: NavData; onMenu:
           <Icon name="menu" />
         </button>
       )}
-      <Link href="/" className="brand" aria-label="RAG in 30 Days, home">
-        <Logo /> <span>RAG in 30 Days</span>
+      <Link href="/" className="brand" aria-label={`${PRODUCT} ${PATH}, home`}>
+        <Logo /> <span className="brand-name">{PRODUCT} <span className="brand-path">{PATH}</span></span>
       </Link>
       <nav aria-label="Main" ref={strip}>
         {items.map((it) => (
@@ -115,11 +115,11 @@ export default function Nav({ nav, onMenu, hasOutline }: { nav: NavData; onMenu:
         <span>Search</span>
         <kbd>Ctrl K</kbd>
       </button>
-      <Link href="/progress" className={`nav-progress${pathname.startsWith("/progress") ? " active" : ""}`} title={s.activeToday ? "You've learned today - streak safe" : "Your progress"}>
-        <Icon name={s.current > 0 ? "flame" : "trophy"} size={15} /> <span className="nav-label">{s.current > 0 ? `${s.current}-day streak` : "Progress"}</span>
+      <Link href="/progress" className={`nav-progress${pathname.startsWith("/progress") ? " active" : ""}`} title="Your progress">
+        <Icon name="trophy" size={15} /> <span className="nav-label">Progress</span>
       </Link>
       <ThemeToggle />
-      <button type="button" className={`ai-chip${ai.open ? " on" : ""}`} onClick={ai.togglePanel} aria-pressed={ai.open} title="Ask the AI tutor (Ctrl+/)">
+      <button type="button" className={`ai-chip${ai.open ? " on" : ""}`} onClick={ai.togglePanel} aria-pressed={ai.open} title="Ask AI (Ctrl+/)">
         <Icon name="sparkles" size={14} /> <span className="nav-label">Ask AI</span>
       </button>
       <div className="read-progress" aria-hidden="true"><div ref={bar} /></div>

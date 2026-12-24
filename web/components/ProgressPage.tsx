@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useMemo, useRef } from "react";
 import { type Nav, allLessons, projectId } from "@/lib/nav";
-import { dayKey, importProgress, progressStore, resetProgress, streak, useProgress } from "@/lib/progress";
+import { dayKey, importProgress, progressStore, resetProgress, useProgress } from "@/lib/progress";
 import { toast } from "@/lib/toast";
 import Icon, { type IconName, sectionIcon } from "./ui/Icon";
 import Ring from "./ui/Ring";
@@ -47,7 +47,6 @@ export default function ProgressPage({ nav }: { nav: Nav }) {
   const lessons = useMemo(() => allLessons(nav), [nav]);
   const done = lessons.filter((l) => p.done[l.id]);
   const minutes = done.reduce((n, l) => n + l.minutes, 0);
-  const s = streak(p);
   const activeDays = Object.values(p.days).filter((n) => n > 0).length;
   const projectsDone = nav.projects.filter((x) => p.done[projectId(x.slug)]).length;
   const partsDone = nav.sections.filter((x) => x.lessons.length && x.lessons.every((l) => p.done[`${x.slug}/${l.slug}`])).length;
@@ -56,7 +55,6 @@ export default function ProgressPage({ nav }: { nav: Nav }) {
 
   const milestones: { icon: IconName; title: string; desc: string; got: boolean }[] = [
     { icon: "play", title: "First retrieval", desc: "Finish your first day", got: done.length >= 1 },
-    { icon: "flame", title: "On a roll", desc: "Reach a 3-day streak", got: s.longest >= 3 },
     { icon: "layers", title: "Week complete", desc: "Finish every day of one week", got: partsDone >= 1 },
     { icon: "target", title: "Self-tester", desc: "Score full marks on a quiz", got: quizzes.some(([, q]) => q.score === q.total) },
     { icon: "checklist", title: "Hands on", desc: "Tick off 10 exercises", got: Object.keys(p.done).filter((k) => k.includes("/ex/")).length >= 10 },
@@ -82,14 +80,13 @@ export default function ProgressPage({ nav }: { nav: Nav }) {
     <article>
       <header className="page-head">
         <div className="eyebrow"><Icon name="trophy" size={14} /> My progress</div>
-        <h1>Your learning, at a glance</h1>
+        <h1>Your progress</h1>
         <p className="lead">Saved in this browser only. Export a backup any time.</p>
       </header>
 
       <section className="stats">
         <div className="stat-card card"><Ring value={lessons.length ? done.length / lessons.length : 0} size={56} stroke={6} /><div><div className="stat-value">{done.length}<small> / {lessons.length}</small></div><div className="muted small">days completed</div></div></div>
         <div className="stat-card card"><span className="stat-icon"><Icon name="clock" size={18} /></span><div><div className="stat-value">{minutes >= 60 ? `${(minutes / 60).toFixed(1)} h` : `${minutes} min`}</div><div className="muted small">of lessons finished (estimated)</div></div></div>
-        <div className="stat-card card"><span className="stat-icon"><Icon name="flame" size={18} /></span><div><div className="stat-value">{s.current}<small> days</small></div><div className="muted small">current streak · best {s.longest}</div></div></div>
         <div className="stat-card card"><span className="stat-icon"><Icon name="chart" size={18} /></span><div><div className="stat-value">{activeDays}</div><div className="muted small">active days</div></div></div>
       </section>
 

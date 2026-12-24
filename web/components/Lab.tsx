@@ -46,7 +46,7 @@ export default function Lab({ data, nav }: { data: LabData; nav: Nav }) {
           <h2>{w.title}</h2>
           <AskButton label="What should I try?" prompt={`Explain what the interactive visual “${w.title}” demonstrates, and give me three experiments to try with its controls and what I should notice each time.`} />
         </div>
-        <kr-guide className="kr-host" name="fetch" size={84}>{w.blurb}</kr-guide>
+        <kr-guide className="kr-host">{w.blurb}</kr-guide>
         <div className="meta-row" style={{ marginBottom: 14 }}>
           <span className="muted small"><Icon name="book" size={13} /> Used on</span>
           {w.days.map((d) => {

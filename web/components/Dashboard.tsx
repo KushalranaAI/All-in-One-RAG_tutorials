@@ -3,7 +3,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef } from "react";
 import type { Place } from "@/app/design/world.js";
 import { type Nav, allLessons, dayLabel, projectId } from "@/lib/nav";
-import { streak, useProgress } from "@/lib/progress";
+import { PATH, PRODUCT } from "@/lib/brand";
+import { useProgress } from "@/lib/progress";
 import { useConnection } from "@/lib/ai/settings";
 import { useAI } from "./ai/AIProvider";
 import Mermaid from "./Mermaid";
@@ -91,7 +92,6 @@ export default function Dashboard({ nav }: { nav: Nav }) {
   const done = lessons.filter((l) => p.done[l.id]);
   const total = lessons.length;
   const minutes = done.reduce((n, l) => n + l.minutes, 0);
-  const s = streak(p);
   const projectsDone = nav.projects.filter((x) => p.done[projectId(x.slug)]).length;
   // Starter projects first; once you've finished some, the next unfinished ones.
   const projects = nav.projects.filter((x) => !p.done[projectId(x.slug)]).slice(0, 3);
@@ -107,7 +107,7 @@ export default function Dashboard({ nav }: { nav: Nav }) {
   const started = done.length > 0 || !!p.last;
   const pct = total ? done.length / total : 0;
 
-  // The world map: one stop per day, lit once that day is done. Pip stands on the next unfinished day.
+  // The world map: one stop per day, filled once that day is done. `here` is the next unfinished day.
   const places = useMemo<Place[]>(() => lessons.map((l) => ({ id: l.id, title: l.title, href: `${BASE}${l.href}${SLASH}`, done: p.done[l.id] ? 1 : 0, total: 1 })), [lessons, p.done]);
   const world = useRef<HTMLElement & { places: Place[] }>(null);
   const here = first?.id;
@@ -127,13 +127,13 @@ export default function Dashboard({ nav }: { nav: Nav }) {
     <div className="dashboard">
       <section className="hero">
         <div className="hero-copy">
-          <p className="eyebrow">{started ? "Welcome back" : "Open source · 30 days · 15 projects · Claude + MCP"}</p>
+          <p className="eyebrow">{PRODUCT} · {PATH}</p>
           <h1>
             {started ? (pct >= 1 ? <>You finished all 30 days.</> : <>Pick up where you <em>left off</em>.</>) : <>Learn RAG by <em>building</em> it.</>}
           </h1>
           <p className="lead">
             {started
-              ? `${done.length} of ${total} days done. ${s.current > 1 ? `${s.current}-day streak, keep it going.` : "One lesson a day gets you there in a month."}`
+              ? `${done.length} of ${total} days done.`
               : "From your first embedding to multi-agent systems on the Model Context Protocol. Each day is a short lesson, runnable Python and one exercise: about an hour or two."}
           </p>
           <div className="row gap">
@@ -183,7 +183,6 @@ export default function Dashboard({ nav }: { nav: Nav }) {
       <section className="stats" aria-label="Your stats">
         <Stat icon="circle-check" label="Days completed" value={`${done.length}`} />
         <Stat icon="clock" label="Time invested" value={minutes >= 60 ? `${(minutes / 60).toFixed(1)} h` : `${minutes} min`} />
-        <Stat icon="flame" label="Day streak" value={`${s.current}`} hint={s.longest > s.current ? `Best: ${s.longest}` : undefined} />
         <Stat icon="rocket" label="Projects finished" value={`${projectsDone} / ${nav.projects.length}`} />
       </section>
 
@@ -191,7 +190,7 @@ export default function Dashboard({ nav }: { nav: Nav }) {
         <section className="ai-promo card">
           <span className="stat-icon accent"><Icon name="sparkles" size={20} /></span>
           <div>
-            <b>Add an AI tutor in one minute</b>
+            <b>Connect Ask AI in one minute</b>
             <p className="muted" style={{ margin: "2px 0 0" }}>
               Highlight any sentence, code block or output and ask about it. The ANTHROPIC_API_KEY in your .env works automatically on this computer, or use a free local model (Ollama) or another provider's key.
             </p>
@@ -220,7 +219,7 @@ export default function Dashboard({ nav }: { nav: Nav }) {
       )}
 
       <section>
-        <div className="section-head"><h2>Your roadmap</h2><span className="muted small">{nav.sections.length} weeks, from embeddings to production</span></div>
+        <div className="section-head"><h2>The path</h2><span className="muted small">{nav.sections.length} weeks, from embeddings to production</span></div>
         <div className="grid roadmap">
           {nav.sections.map((s) => {
             const d = s.lessons.filter((l) => p.done[`${s.slug}/${l.slug}`]).length;

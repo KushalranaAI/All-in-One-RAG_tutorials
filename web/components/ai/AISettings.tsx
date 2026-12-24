@@ -85,6 +85,12 @@ export default function AISettings({ onDone }: { onDone: () => void }) {
             </button>
           ))}
         </div>
+        {process.env.NEXT_PUBLIC_STATIC_EXPORT === "1" && (
+          <p className="muted small" style={{ margin: "10px 0 0" }}>
+            Hosted preview. Azure OpenAI needs the local app:{" "}
+            <a href={process.env.NEXT_PUBLIC_REPO_URL} target="_blank" rel="noreferrer">clone the repo</a> and run <code>python start.py</code>.
+          </p>
+        )}
       </div>
 
       <div className="ai-section">
@@ -285,7 +291,7 @@ export default function AISettings({ onDone }: { onDone: () => void }) {
       </div>
 
       <div className="ai-section">
-        <h3>What the tutor can see</h3>
+        <h3>What Ask AI can see</h3>
         <label className="switch-row">
           <input type="checkbox" className="switch" checked={settings.shareContext} onChange={(e) => update({ shareContext: e.target.checked })} />
           <span>

@@ -38,7 +38,7 @@ export default function TechniqueMap({ nav }: { nav: Nav }) {
           <span className="muted small" role="status">{shown.length} of {TECHNIQUES.length}</span>
         </div>
       </div>
-      {shown.length === 0 && <div className="empty card"><Icon name="compass" /><p>Nothing matches. Try fewer words, or ask the AI tutor about your problem.</p></div>}
+      {shown.length === 0 && <div className="empty card"><Icon name="compass" /><p>Nothing matches. Try fewer words, or describe your problem to Ask AI.</p></div>}
       <div className="algo-grid">
         {shown.map((t) => (
           <section key={t.name} className="card algo">

@@ -1,5 +1,5 @@
 // "Which path should I take?": the three LLM-stage paths, in order, with the current one marked, and where they sit
-// in the Learn in Public family (from the shared registry, design/roadmaps.js).
+// in the Kuna Learn family (from the shared registry, design/roadmaps.js).
 import { LEARNING_PATHS, PATH_ORDER_NOTE, type PathId } from "@/lib/paths";
 import { FAMILY, ROADMAPS, STAGES } from "@/app/design/roadmaps.js";
 
@@ -31,9 +31,9 @@ export default function PathGuide({ current }: { current: PathId }) {
         })}
       </ol>
       <p className="pathguide-family muted small">
-        These are stage {STAGE.n} of <a href={FAMILY.hub}>{FAMILY.name}</a>, {ROADMAPS.length} free roadmaps by {FAMILY.author}.
+        These are stage {STAGE.n} of <a href={FAMILY.hub}>{FAMILY.name}</a>, {ROADMAPS.length} free paths by {FAMILY.author}.
         {" "}Before them: {names(BEFORE)}. Alongside them: {names(ALONGSIDE)}, for the systems around your models.{" "}
-        <a href={FAMILY.hub}>See every roadmap</a>
+        <a href={FAMILY.hub}>See every path</a>
       </p>
     </section>
   );

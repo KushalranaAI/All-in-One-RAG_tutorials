@@ -4,9 +4,9 @@ import { notFound } from "next/navigation";
 import AskButton from "@/components/ai/AskButton";
 import LessonView from "@/components/LessonView";
 import LessonStatus from "@/components/progress/LessonStatus";
-import Icon, { type IconName, sectionIcon } from "@/components/ui/Icon";
+import Icon, { sectionIcon } from "@/components/ui/Icon";
 import { widgetsForDay } from "@/components/widgets";
-import { flatLessons, getCode, getLabData, getLesson, getProjects, getSections } from "@/lib/content";
+import { flatLessons, getCode, getLabData, getLesson, getProjects, getSections, readMinutes } from "@/lib/content";
 import { dayLabel } from "@/lib/nav";
 import { cuesFromMarkdown } from "@/app/design/world.js";
 
@@ -18,15 +18,6 @@ export async function generateMetadata({ params }: { params: Promise<{ section: 
   const { section, topic } = await params;
   const l = getLesson(section, topic);
   return { title: l ? `${dayLabel(l.order)} · ${l.title}` : "Lesson" };
-}
-
-function OverviewCard({ icon, title, wide, children }: { icon: IconName; title: string; wide?: boolean; children: React.ReactNode }) {
-  return (
-    <section className={`card overview-card ${wide ? "wide" : ""}`}>
-      <h4><Icon name={icon} size={16} /> {title}</h4>
-      {children}
-    </section>
-  );
 }
 
 export default async function LessonPage({ params }: { params: Promise<{ section: string; topic: string }> }) {
@@ -44,37 +35,30 @@ export default async function LessonPage({ params }: { params: Promise<{ section
   const library = lesson.library.map(getCode).filter((c) => c !== null);
   const widgets = widgetsForDay(lesson.order);
 
-  const overview = (
-    <>
-      <OverviewCard icon="target" title="Today's goal" wide>
-        <p className="overview-goal">{lesson.summary}</p>
-        {lesson.build && <p style={{ margin: 0 }}><b>You build:</b> {lesson.build}.</p>}
-      </OverviewCard>
-      <OverviewCard icon="route" title="How today works">
-        <ol className="how-today">
-          <li>Read the explanation (Learn)</li>
-          {widgets.length > 0 && <li>Play with it in the browser (Try it)</li>}
-          {code.length > 0 && <li>Read {code.length === 1 ? "the script" : `the ${code.length} scripts`} (Code)</li>}
-          {lesson.commands.length > 0 && <li>Run {lesson.commands.length === 1 ? "it" : `${lesson.commands.length} commands`} on the sample handbook (Run)</li>}
-          {lesson.exercises.length > 0 && <li>Do at least one of {lesson.exercises.length} {lesson.exercisesTitle === "Exercises" ? "exercises" : "checklist items"}</li>}
-        </ol>
-      </OverviewCard>
+  // The facts a reader wants before the text, as one compact block (they used to be a separate Overview step).
+  const facts = (
+    <dl id="overview" className="lesson-facts">
+      <dt>Goal</dt>
+      <dd>{lesson.summary}{lesson.build && <> <b>You build:</b> {lesson.build}.</>}</dd>
       {before.length > 0 && (
-        <OverviewCard icon="arrow-left" title="Builds on">
-          <ul>{before.map((b) => <li key={b.slug}><Link href={`/learn/${b.section}/${b.slug}`}>{dayLabel(b.order)} · {b.title}</Link></li>)}</ul>
-        </OverviewCard>
+        <>
+          <dt>Builds on</dt>
+          <dd><ul>{before.map((b) => <li key={b.slug}><Link href={`/learn/${b.section}/${b.slug}`}>{dayLabel(b.order)} · {b.title}</Link></li>)}</ul></dd>
+        </>
       )}
       {library.length > 0 && (
-        <OverviewCard icon="box" title="Shared library">
-          <ul>{library.map((c) => <li key={c.file}><Link href={`/toolkit#${c.file.split("/").pop()?.replace(/\.py$/, "")}`}><code>{c.file}</code></Link></li>)}</ul>
-        </OverviewCard>
+        <>
+          <dt>Shared library</dt>
+          <dd><ul>{library.map((c) => <li key={c.file}><Link href={`/toolkit#${c.file.split("/").pop()?.replace(/\.py$/, "")}`}><code>{c.file}</code></Link></li>)}</ul></dd>
+        </>
       )}
       {projects.length > 0 && (
-        <OverviewCard icon="rocket" title="Used in these projects">
-          <ul>{projects.map((p) => <li key={p.slug}><Link href={`/projects/${p.slug}`}>{p.title}</Link></li>)}</ul>
-        </OverviewCard>
+        <>
+          <dt>Used in</dt>
+          <dd><ul>{projects.map((p) => <li key={p.slug}><Link href={`/projects/${p.slug}`}>{p.title}</Link></li>)}</ul></dd>
+        </>
       )}
-    </>
+    </dl>
   );
 
   const id = `${section}/${topic}`;
@@ -87,7 +71,8 @@ export default async function LessonPage({ params }: { params: Promise<{ section
         <h1><span className="day-badge">{dayLabel(lesson.order)}</span>{lesson.title}</h1>
         <div className="meta-row">
           <span className={`pill ${lesson.level}`}>{lesson.level}</span>
-          <span className="pill"><Icon name="clock" size={13} /> ~{lesson.minutes} min</span>
+          <span className="pill"><Icon name="clock" size={13} /> {readMinutes(lesson.body)} min read</span>
+          <span className="pill">about {lesson.minutes} min with exercises</span>
           {widgets.length > 0 && <span className="pill accent"><Icon name="sliders" size={13} /> interactive</span>}
           {lesson.commands.length > 0 && <span className="pill"><Icon name="play" size={13} /> runnable</span>}
           <LessonStatus id={id} />
@@ -102,7 +87,7 @@ export default async function LessonPage({ params }: { params: Promise<{ section
         title={lesson.title}
         sectionTitle={sectionInfo.title}
         summary={lesson.summary}
-        overview={overview}
+        facts={facts}
         body={lesson.body}
         recall={cuesFromMarkdown(lesson.body)}
         widgets={widgets}

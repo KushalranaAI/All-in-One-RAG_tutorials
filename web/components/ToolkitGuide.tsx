@@ -194,7 +194,7 @@ function Find({ nav, mods, toolId, setToolId, goBuild, goServer, detailRef }: {
               ))}
             </section>
           ))}
-          {shown.length === 0 && <p className="muted">Nothing matches “{q}”. Try fewer words, or ask the AI tutor.</p>}
+          {shown.length === 0 && <p className="muted">Nothing matches “{q}”. Try fewer words, or use Ask AI.</p>}
         </nav>
 
         <div className="tk-panel card" ref={detailRef} aria-live="polite">

@@ -1,5 +1,5 @@
 /* =========================================================================
-   Learn in Public - the roadmap family, shared by every app.
+   Kuna Learn - the family of paths, shared by every app.
 
    One framework-free ES module, byte-identical in every app. The reference copy lives in
    design-system/design/roadmaps.js; change it there and run `node design-system/sync.mjs`.
@@ -21,11 +21,11 @@
    ========================================================================= */
 
 export const FAMILY = Object.freeze({
-  name: "Learn in Public",
+  name: "Kuna Learn",
   author: "Kushal Rana",
-  tagline: "Free, hands-on roadmaps from your first class to production AI systems.",
-  hub: "https://kushalranaai.github.io/learn-in-public/",
-  repo: "https://github.com/KushalranaAI/learn-in-public",
+  tagline: "Free engineering paths you finish by building, from your first class to production AI systems.",
+  hub: "https://kushalranaai.github.io/kuna-learn/",
+  repo: "https://github.com/KushalranaAI/kuna-learn",
 });
 
 /** The journey, in order. Every roadmap belongs to one stage. */
@@ -36,9 +36,9 @@ export const STAGES = Object.freeze([
   { id: "systems", n: 4, title: "Design systems", text: "Architecture at scale: the systems around your code and your models." },
 ]);
 
-/* Glyphs drawn on the 32px family tile. The tile takes the roadmap's own hue; the glyph is always ink. */
+/* Glyphs drawn on the 32px family tile. The tile is the text colour and the glyph the page colour, in both themes. */
 const GLYPHS = {
-  hub: '<path d="M10 19.4V17a3 3 0 0 1 3-3h6a3 3 0 0 0 3-3v-.6" stroke-width="2.4"/><circle cx="10" cy="22" r="2.6" class="f"/><circle cx="22" cy="9.6" r="2.6" class="f"/>',
+  hub: '<path d="M11.5 8v16M21.5 8l-10 9.5M15.6 13.6 22 24" stroke-width="2.8"/>',
   oop: '<path d="M16 7.5l7.5 4.2v8.6L16 24.5l-7.5-4.2v-8.6z" stroke-width="2.2"/><path d="M8.5 11.7 16 16l7.5-4.3M16 16v8.5" stroke-width="2.2"/>',
   python: '<path d="m9.5 11 5 5-5 5"/><path d="M17 21.5h6"/>',
   ml: '<path d="M8 22 24 10" stroke-width="2.2" opacity=".6"/><circle cx="11.5" cy="15.5" r="2.2" class="f"/><circle cx="16.5" cy="19.5" r="2.2" class="f"/><circle cx="21" cy="10" r="2.2" class="f"/>',
@@ -50,19 +50,19 @@ const GLYPHS = {
   backend: '<path d="M8 12h9m0 0-3.2-3.2M17 12l-3.2 3.2" stroke-width="2.4"/><path d="M24 20h-9m0 0 3.2-3.2M15 20l3.2 3.2" stroke-width="2.4"/>',
 };
 
-/* One hue per roadmap: its identity on the tile and in its world map, never a status or an action colour.
-   `local` is the character who lives there (design/characters.js). */
+/* `hue` is no longer drawn anywhere (tiles are monochrome); it stays for older code that reads it.
+   `local` is the marker that moves through its diagrams (design/characters.js). */
 const WORLDS = {
-  hub: { hue: "#ffb938", local: "pip", place: "The trailhead" },
-  oop: { hue: "#6fb1f5", local: "boxy", place: "The Workshop" },
-  python: { hue: "#f5a24e", local: "kit", place: "Makers' Row" },
-  ml: { hue: "#a08bf6", local: "dot", place: "The Observatory" },
-  llm: { hue: "#52cdaa", local: "tok", place: "The Library of Tokens" },
-  rag: { hue: "#e0a06c", local: "fetch", place: "The Archive" },
-  ai: { hue: "#f78cc0", local: "relay", place: "The Launch Yard" },
-  system: { hue: "#86cf5c", local: "hop", place: "Packet City" },
-  dataeng: { hue: "#3fc4b3", local: "tick", place: "The QuickBite Kitchen" },
-  backend: { hue: "#ef7f55", local: "req", place: "The Post Office" },
+  hub: { hue: "#ffb938", local: "pip" },
+  oop: { hue: "#6fb1f5", local: "boxy" },
+  python: { hue: "#f5a24e", local: "kit" },
+  ml: { hue: "#a08bf6", local: "dot" },
+  llm: { hue: "#52cdaa", local: "tok" },
+  rag: { hue: "#e0a06c", local: "fetch" },
+  ai: { hue: "#f78cc0", local: "relay" },
+  system: { hue: "#86cf5c", local: "hop" },
+  dataeng: { hue: "#3fc4b3", local: "tick" },
+  backend: { hue: "#ef7f55", local: "req" },
 };
 
 /**
@@ -72,12 +72,13 @@ const WORLDS = {
 export const ROADMAPS = Object.freeze([
   {
     id: "oop",
-    name: "OOP All-in-One",
+    name: "OOP",
     stage: "code",
     level: "Beginner",
     tagline: "Objects in Python, C++ and JavaScript, side by side.",
     summary: "Start from zero: the basics of three languages, how an object is born in memory, every core OOP idea with step-through diagrams, and five projects built in all three.",
     ready: "You can use a computer and want to start programming. No experience needed.",
+    outcomes: ["Explain how a class becomes an object in memory in Python, C++ and JavaScript","Choose between inheritance and composition, and defend the choice","Build five small systems, from a bank account to a battle engine, in all three languages"],
     stats: ["18 basics lessons", "11 concepts", "5 projects"],
     url: "https://kushalranaai.github.io/OOP-All-In-One/",
     repo: "https://github.com/KushalranaAI/OOP-All-In-One",
@@ -91,6 +92,7 @@ export const ROADMAPS = Object.freeze([
     tagline: "Clean, object-oriented Python by building 20 apps.",
     summary: "Twenty end-to-end projects, from a guessing game to a search engine and an interpreter. Each has a build guide, diagrams, a test suite you run from the browser and a small web UI.",
     ready: "You know Python basics (variables, loops, functions) and some classes.",
+    outcomes: ["Structure a multi-file Python project with types, errors and tests","Apply SOLID and the common design patterns where they pay off","Ship twenty working apps, from a guessing game to an interpreter"],
     stats: ["20 projects", "12 guides", "295 tests"],
     url: null,
     repo: "https://github.com/KushalranaAI/Python-Projects",
@@ -98,12 +100,13 @@ export const ROADMAPS = Object.freeze([
   },
   {
     id: "ml",
-    name: "ML 1 → 100",
+    name: "Machine Learning",
     stage: "data",
     level: "Intermediate",
     tagline: "All of classical machine learning, derived and built from scratch.",
     summary: "From raw data to gradient boosting, neural networks and reinforcement learning. Every algorithm is derived, written in NumPy and checked against scikit-learn.",
     ready: "You are comfortable in Python and remember high-school maths.",
+    outcomes: ["Derive each classical algorithm from its loss and implement it in NumPy","Pick a model for a dataset and justify it with the right metric","Check your own implementation against scikit-learn on real data"],
     stats: ["58 lessons", "16 visualisers", "5 projects"],
     url: "https://kushalranaai.github.io/machine-learning-1-to-100/",
     repo: "https://github.com/KushalranaAI/machine-learning-1-to-100",
@@ -111,12 +114,13 @@ export const ROADMAPS = Object.freeze([
   },
   {
     id: "llm",
-    name: "LLM 1 → 100",
+    name: "LLMs",
     stage: "llm",
     level: "Intermediate",
     tagline: "How large language models work, and how they are built.",
     summary: "Tokenizers, attention, training, fine-tuning, inference and evaluation, with the maths worked through on real numbers, live simulations and labs.",
     ready: "You know Python and the basics of machine learning: what training and a loss are.",
+    outcomes: ["Compute attention, a transformer block and a training step by hand","Train, fine-tune and evaluate a small GPT yourself","Reason about inference cost: context length, the KV cache and sampling"],
     stats: ["7 modules", "270+ topics", "Labs"],
     url: "https://kushalranaai.github.io/Learn_llm/",
     repo: "https://github.com/KushalranaAI/Learn_llm",
@@ -124,12 +128,13 @@ export const ROADMAPS = Object.freeze([
   },
   {
     id: "rag",
-    name: "RAG in 30 Days",
+    name: "RAG",
     stage: "llm",
     level: "Intermediate",
     tagline: "Retrieval-augmented generation, from your first embedding to MCP agents.",
     summary: "One topic a day for 30 days: embeddings, chunking, hybrid search, reranking, evaluation, agentic RAG and MCP, then 15 portfolio projects.",
-    ready: "You can write Python and have called an API. LLM 1 → 100 helps but is not required.",
+    ready: "You can write Python and have called an API. The LLMs path helps but is not required.",
+    outcomes: ["Build a retrieval pipeline: chunking, embeddings, hybrid search and reranking","Measure retrieval and answer quality, and fix the stage that is failing","Ship agentic RAG and MCP servers as portfolio projects"],
     stats: ["30 days", "15 projects", "3 MCP servers"],
     url: "https://kushalranaai.github.io/All-in-One-RAG_tutorials/",
     repo: "https://github.com/KushalranaAI/All-in-One-RAG_tutorials",
@@ -137,12 +142,13 @@ export const ROADMAPS = Object.freeze([
   },
   {
     id: "ai",
-    name: "AI Engineer Path",
+    name: "AI Engineering",
     stage: "llm",
     level: "Advanced",
     tagline: "From writing software to shipping AI systems in production.",
     summary: "Seventeen levels from foundations to serving, evaluation, security and interviews, with guided projects and a studio where you design and simulate AI systems.",
-    ready: "You can build software and have used an LLM API; RAG in 30 Days is a good warm-up.",
+    ready: "You can build software and have used an LLM API; The RAG path is a good warm-up.",
+    outcomes: ["Design, build and serve an LLM application end to end","Evaluate it, and defend it against prompt injection","Explain your design trade-offs in an interview"],
     stats: ["17 levels", "198 modules", "22 projects"],
     url: "https://kushalranaai.github.io/AI-engineering/",
     repo: "https://github.com/KushalranaAI/AI-engineering",
@@ -150,12 +156,13 @@ export const ROADMAPS = Object.freeze([
   },
   {
     id: "backend",
-    name: "Backend from First Principles",
+    name: "Backend",
     stage: "systems",
     level: "Beginner to intermediate",
     tagline: "What a server really does, one request at a time.",
     summary: "Follow a single request from the browser to the database and back: HTTP, routing, validation, data, caching, queues, security and deployment, each with an animation you can step through and a tutor.",
     ready: "You can write a little code in any language. No backend experience needed.",
+    outcomes: ["Trace one request from the browser to the database and back","Design an API with validation, auth, caching and background jobs","Operate a service: configuration, observability and graceful shutdown"],
     stats: ["28 lessons", "7 parts", "121 animations"],
     url: "https://kushalranaai.github.io/backend-from-first-principle/",
     repo: "https://github.com/KushalranaAI/backend-from-first-principle",
@@ -163,12 +170,13 @@ export const ROADMAPS = Object.freeze([
   },
   {
     id: "system",
-    name: "System Learn",
+    name: "System Design",
     stage: "systems",
     level: "All levels",
     tagline: "System design by building it: wire it, load it, break it, fix it.",
     summary: "Wire servers, caches, queues and databases on a canvas, push traffic through them and watch what fails. Lessons, labs and simulations up to AI system design.",
     ready: "You have built a small web app. Interview prep starts at any level.",
+    outcomes: ["Estimate load and pick components that can carry it","Find the bottleneck in a design by pushing traffic through it","Take a system design question from requirements to trade-offs"],
     stats: ["288 lessons", "38 labs", "37 simulations"],
     url: "https://kushalranaai.github.io/system_learn/",
     repo: "https://github.com/KushalranaAI/system_learn",
@@ -176,12 +184,13 @@ export const ROADMAPS = Object.freeze([
   },
   {
     id: "dataeng",
-    name: "Data Engineering Lab",
+    name: "Data Engineering",
     stage: "systems",
     level: "All levels",
     tagline: "Data engineering by building the pipeline: wire it, price it, break it, fix it.",
     summary: "Follow one food order from the app database to a dashboard. Wire Kafka, Flink, Spark, a lake and a warehouse on a canvas, compare the bill across three clouds, write real SQL in the browser, and see each tool's trade-offs.",
-    ready: "You know basic SQL and what a database is. System Learn is a good warm-up for the canvas.",
+    ready: "You know basic SQL and what a database is. The System Design path is a good warm-up for the canvas.",
+    outcomes: ["Choose batch or streaming for a requirement, and price it on three clouds","Wire a pipeline from an app database to a dashboard, and fix it when it breaks","Write analytical SQL against real tables in the browser"],
     stats: ["15 lessons", "13 components", "12 SQL exercises"],
     url: "https://kushalranaai.github.io/data-engineering-lab/",
     repo: "https://github.com/KushalranaAI/data-engineering-lab",
@@ -191,7 +200,7 @@ export const ROADMAPS = Object.freeze([
 
 export const roadmapById = (id) => ROADMAPS.find((r) => r.id === id) ?? null;
 
-/** { hue, local, place } for a roadmap id; the trailhead's for anything else. */
+/** { hue, local } for a path id; the hub's for anything else. */
 export const worldOf = (id) => WORLDS[id] ?? WORLDS.hub;
 
 /** Where a roadmap opens: the hosted copy, or its repository when it only runs locally. */
@@ -203,7 +212,7 @@ export const nextRoadmaps = (id) => (roadmapById(id)?.next ?? []).map(roadmapByI
 /** The family tile as an SVG string. `id` is a roadmap id or "hub". */
 export function tileSvg(id, size = 28) {
   const glyph = id === "hub" ? GLYPHS.hub : GLYPHS[id] ?? GLYPHS.hub;
-  return `<svg class="tile" width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="10" fill="${worldOf(id).hue}"/><g fill="none" stroke="#1c1838" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${glyph}</g></svg>`;
+  return `<svg class="tile" width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" style="fill:var(--text,#1d1d1f)"/><g fill="none" style="stroke:var(--bg,#fff)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${glyph}</g></svg>`;
 }
 
 /* ---------- shared progress ---------- */
@@ -246,7 +255,7 @@ const SHARED_CSS = `
 :host { font: inherit; color: var(--text, #f1eeff); }
 * { box-sizing: border-box; }
 .tile { display: block; flex: none; border-radius: 10px; }
-.tile .f { fill: #1c1838; stroke: none; }
+.tile .f { fill: var(--bg, #fff); stroke: none; }
 a { color: inherit; text-decoration: none; }
 a:focus-visible, button:focus-visible { outline: none; box-shadow: var(--ring, 0 0 0 3px #9d8cff55); }
 .meter { display: block; height: 4px; border-radius: 99px; background: var(--panel-3, #2e2c56); overflow: hidden; }
@@ -304,7 +313,7 @@ h2 { font-family: var(--display, inherit); font-size: 1.25rem; font-weight: 650;
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
 .card { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border-radius: var(--r-lg, 20px); background: var(--panel, #1b1a38); border: 1px solid var(--line, #2c2a52); color: var(--text, #f1eeff); transition: border-color 0.2s, transform 0.2s var(--ease, ease), box-shadow 0.2s; min-width: 0; }
 .card:hover { border-color: var(--line-2, #3b3969); transform: translateY(-2px); box-shadow: var(--shadow, 0 8px 24px #00000059); }
-.card.primary { border-color: var(--accent-line, #9d8cff55); background: linear-gradient(135deg, var(--accent-soft, #9d8cff1f), transparent 60%), var(--panel, #1b1a38); }
+.card.primary { border-color: var(--line-2, #d2d2d7); background: var(--panel, #f5f5f7); }
 .card.primary:hover { border-color: var(--accent, #9d8cff); }
 @media (min-width: 760px) { .grid.has-more .card.primary { grid-column: span 2; } }
 .top { display: flex; align-items: center; gap: 12px; }
@@ -399,10 +408,10 @@ class KrRoadmaps extends Base {
     if (style) this.root.append(style);
     const wrap = document.createElement("div");
     wrap.innerHTML = `
-      <button class="btn" type="button" aria-expanded="false" aria-controls="kr-panel" title="All ${esc(FAMILY.name)} roadmaps" ${popover ? 'popovertarget="kr-panel"' : ""} part="button">
-        ${GRID}<span class="label" part="label">Roadmaps</span>
+      <button class="btn" type="button" aria-expanded="false" aria-controls="kr-panel" title="All ${esc(FAMILY.name)} paths" ${popover ? 'popovertarget="kr-panel"' : ""} part="button">
+        ${GRID}<span class="label" part="label">Paths</span>
       </button>
-      <nav class="panel" id="kr-panel" aria-label="${esc(FAMILY.name)} roadmaps" ${popover ? 'popover="auto"' : ""} part="panel"></nav>`;
+      <nav class="panel" id="kr-panel" aria-label="${esc(FAMILY.name)} paths" ${popover ? 'popover="auto"' : ""} part="panel"></nav>`;
     this.root.append(...wrap.childNodes);
     this.btn = this.root.querySelector(".btn");
     this.panel = this.root.querySelector(".panel");
@@ -495,8 +504,8 @@ class KrRoadmaps extends Base {
     });
     this.panel.innerHTML = `
       <div class="head">
-        <a class="family" href="${esc(FAMILY.hub)}">${tileSvg("hub", 30)}<span><b>${esc(FAMILY.name)}</b><small>${ROADMAPS.length} free roadmaps · one journey</small></span></a>
-        <a class="all" href="${esc(FAMILY.hub)}">All roadmaps ${ARROW}</a>
+        <a class="family" href="${esc(FAMILY.hub)}">${tileSvg("hub", 30)}<span><b>${esc(FAMILY.name)}</b><small>${ROADMAPS.length} free paths · one sequence</small></span></a>
+        <a class="all" href="${esc(FAMILY.hub)}">All paths ${ARROW}</a>
       </div>
       ${stages.join("")}
       <div class="foot"><span>Built by ${esc(FAMILY.author)} · free and open source</span><a href="${esc(FAMILY.hub)}#start">Where to start ${ARROW}</a></div>`;
@@ -539,13 +548,13 @@ class KrNextRoadmap extends Base {
         <p class="tag">${esc(i === 0 ? r.summary : r.tagline)}</p>
         <span class="stats">${r.stats.map((s) => `<span class="pill">${esc(s)}</span>`).join("")}</span>
         ${prog}
-        <span class="go">${r.url ? (p ? "Continue" : "Open roadmap") : "Get the code"} ${ARROW}</span>
+        <span class="go">${r.url ? (p ? "Continue" : "Open path") : "Get the code"} ${ARROW}</span>
       </a>`;
     });
     const wrap = document.createElement("div");
     wrap.innerHTML = `
       <h2 part="heading">${esc(heading)}</h2>
-      <p class="sub">${esc(current.name)} is one of ${ROADMAPS.length} connected roadmaps in <a href="${esc(FAMILY.hub)}">${esc(FAMILY.name)}</a>, each building on the one before.</p>
+      <p class="sub">${esc(current.name)} is one of ${ROADMAPS.length} paths in <a href="${esc(FAMILY.hub)}">${esc(FAMILY.name)}</a>, each building on the one before.</p>
       <div class="grid${next.length > 1 ? " has-more" : ""}">${cards.join("")}</div>`;
     this.root.append(...wrap.childNodes);
   }

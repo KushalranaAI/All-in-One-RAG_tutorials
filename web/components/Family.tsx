@@ -2,8 +2,8 @@
 import { useEffect } from "react";
 
 /**
- * Registers the shared Learn in Public elements: <kr-roadmaps> and <kr-next-roadmap> (app/design/roadmaps.js),
- * and the Lantern ones, <kr-world>, <kr-guide>, <kr-recall> and <kr-lantern> (app/design/world.js).
+ * Registers the shared Kuna Learn elements: <kr-roadmaps> and <kr-next-roadmap> (app/design/roadmaps.js),
+ * and <kr-world>, <kr-guide>, <kr-recall> and <kr-lantern> (app/design/world.js).
  * Loaded after hydration on purpose: the elements render into their own shadow roots, and upgrading them before
  * React hydrates would make the server HTML and the client tree disagree.
  */

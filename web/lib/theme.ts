@@ -8,9 +8,9 @@ const KEY = THEME_KEY;
 
 export function getThemePref(): ThemePref {
   try {
-    return localStorage.getItem(KEY) === "light" ? "light" : "dark";
+    return localStorage.getItem(KEY) === "dark" ? "dark" : "light";
   } catch {
-    return "dark";
+    return "light";
   }
 }
 
@@ -37,5 +37,5 @@ function subscribe(fn: () => void) {
 
 /** The theme actually showing right now: "light" or "dark". */
 export function useResolvedTheme(): "light" | "dark" {
-  return useSyncExternalStore(subscribe, () => (isDark() ? "dark" : "light"), () => "dark");
+  return useSyncExternalStore(subscribe, () => (isDark() ? "dark" : "light"), () => "light");
 }

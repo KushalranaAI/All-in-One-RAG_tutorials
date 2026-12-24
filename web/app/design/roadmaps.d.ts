@@ -1,4 +1,4 @@
-/* Types for roadmaps.js (the shared Learn in Public family module). Byte-identical in every app, like roadmaps.js. */
+/* Types for roadmaps.js (the shared Kuna Learn family module). Byte-identical in every app, like roadmaps.js. */
 import "react";
 
 export interface Family {
@@ -27,6 +27,8 @@ export interface Roadmap {
   readonly summary: string;
   /** "You're ready if…": what a learner should know before starting. */
   readonly ready: string;
+  /** "By the end you can…": three things the learner will be able to do. */
+  readonly outcomes: readonly string[];
   readonly stats: readonly string[];
   /** The hosted copy, or null when the roadmap only runs locally (then use `repo`). */
   readonly url: string | null;
@@ -35,10 +37,8 @@ export interface Roadmap {
   readonly glyph: string;
   /** The roadmap's identity colour (tile, world map). Never a status or action colour. */
   readonly hue: string;
-  /** The character who lives in this roadmap (design/characters.js). */
+  /** The marker that moves through this path's diagrams (design/characters.js). */
   readonly local: string;
-  /** The name of its world. */
-  readonly place: string;
 }
 
 /** What <kr-roadmaps> saves for its app: progress counts, where to resume, and when it was last opened. */
@@ -54,7 +54,7 @@ export declare const FAMILY: Family;
 export declare const STAGES: readonly Stage[];
 export declare const ROADMAPS: readonly Roadmap[];
 export declare function roadmapById(id: string | null | undefined): Roadmap | null;
-export declare function worldOf(id: string | null | undefined): { hue: string; local: string; place: string };
+export declare function worldOf(id: string | null | undefined): { hue: string; local: string };
 export declare function roadmapHref(r: Roadmap): string;
 export declare function nextRoadmaps(id: string | null | undefined): Roadmap[];
 export declare function tileSvg(id: RoadmapId | "hub", size?: number): string;

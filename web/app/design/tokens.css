@@ -1,151 +1,158 @@
 /* =========================================================================
-   Lantern - the Learn in Public design system: tokens.
-   The same file ships in every roadmap (see design-system/DESIGN.md). Reference copy:
+   Kuna Learn design system: tokens.
+   The same file ships in every path (see design-system/DESIGN.md). Reference copy:
    design-system/design/tokens.css; `node design-system/sync.mjs` copies it into each app.
 
-   The picture: a town at night. Surfaces are the night sky, actions are starlight (violet), and
-   one warm colour, lantern amber (--glow), is reserved for the learner's own memory. Anything
-   amber on screen is something you have learned; when it dims, it is time to recall it.
+   Quiet by default, after Apple's interface guidelines: neutral surfaces (white and graphite,
+   no tint), one typeface, and one colour that means "you can act on this": blue (--accent).
+   Orange (--glow) is reserved for the learner's own memory: finished progress, the recall card,
+   a review that is due. Green, yellow and red appear only as the result of something.
 
-   Night is the default. Day is opt-in through <html data-theme="light">.
+   Day is the default. Night is <html data-theme="dark">.
    Tokens first: components use these names and never a raw colour.
    ========================================================================= */
 @font-face {
-  font-family: "Fraunces Variable";
+  font-family: "Inter Variable";
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("./fonts/fraunces-latin-wght-normal.woff2") format("woff2-variations");
+  src: url("./fonts/inter-latin-wght-normal.woff2") format("woff2-variations");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 :root,
-:root[data-theme="dark"] {
-  /* surfaces: each step is one layer "up" */
-  --bg: #100f24;
-  --bg-2: #151430;
-  --panel: #1b1a3a;
-  --panel-2: #242347;
-  --panel-3: #302e5a;
-  --line: #2b2a52;
-  --line-2: #3d3b6c;
-  --line-3: #55528a;
+:root[data-theme="light"] {
+  /* surfaces: the page is white; each step is one layer "up" */
+  --bg: #ffffff;
+  --bg-2: #fafafc;
+  --panel: #f5f5f7;
+  --panel-2: #ececf0;
+  --panel-3: #e0e0e5;
+  --line: #e3e3e8;
+  --line-2: #d2d2d7;
+  --line-3: #b0b0b6;
 
   /* text */
-  --text: #f1eeff;
-  --text-2: #cbc6e8;
-  --muted: #9a94bf;
-  --faint: #706b98;
-  --prose: #dfdbf4;
+  --text: #1d1d1f;
+  --text-2: #3a3a3c;
+  --muted: #666669;
+  --faint: #6e6e73;
+  --prose: #1d1d1f;
 
-  /* action: starlight violet */
-  --accent: #9d8cff;
-  --accent-strong: #b9acff;
-  --accent-deep: #6a58d6;
-  --accent-2: #ffc45c;
-  --accent-soft: #9d8cff1f;
-  --accent-line: #9d8cff55;
-  --on-accent: #14112e;
-
-  /* memory: lantern amber. Only for what the learner has learned. */
-  --glow: #ffb938;
-  --glow-strong: #ffd27a;
-  --glow-deep: #c98412;
-  --glow-soft: #ffb9381f;
-  --glow-line: #ffb93859;
-  --on-glow: #2a1c00;
-
-  /* status: meaning only */
-  --good: #3ddc84;
-  --warm: #f0d14a;
-  --hot: #ff8a4c;
-  --bad: #ff6b6b;
-  --bad-dim: #ff6b6b99;
-  --info: #5cc8ff;
-  --ai: #f78cc0;
-  --ai-text: #ffc4e0;
-
-  /* canvas + code */
-  --wire: #3d3b6c;
-  --wire-live: #6f6ba6;
-  --grid: #22214a;
-  --code-bg: #0c0b1e;
-  --code-text: #dfdbf4;
-
-  /* depth */
-  --shadow: 0 1px 0 #ffffff0a inset, 0 10px 28px #05041466;
-  --shadow-lg: 0 1px 0 #ffffff0d inset, 0 24px 60px #05041499;
-  --ring: 0 0 0 3px #9d8cff59;
-  --scrim: #07061699;
-  color-scheme: dark;
-}
-
-:root[data-theme="light"] {
-  --bg: #f7f2e8;
-  --bg-2: #fffdf8;
-  --panel: #fffdf8;
-  --panel-2: #f3ecdf;
-  --panel-3: #e8dfcd;
-  --line: #e7dfcf;
-  --line-2: #d7ccb7;
-  --line-3: #bdb198;
-
-  --text: #211d3f;
-  --text-2: #433e68;
-  --muted: #696486;
-  --faint: #938eab;
-  --prose: #2c2750;
-
-  --accent: #5b45e0;
-  --accent-strong: #4a35c8;
-  --accent-deep: #3a28a6;
-  --accent-2: #c97a00;
-  --accent-soft: #5b45e014;
-  --accent-line: #5b45e047;
+  /* action: one blue */
+  --accent: #0071e3;
+  --accent-strong: #0066cc;
+  --accent-deep: #0058b0;
+  --accent-2: #0066cc;
+  --accent-soft: #0071e312;
+  --accent-line: #0071e340;
   --on-accent: #ffffff;
 
-  --glow: #f2a516;
-  --glow-strong: #8a5200;
-  --glow-deep: #b97a00;
-  --glow-soft: #f2a51624;
-  --glow-line: #f2a51666;
-  --on-glow: #2a1c00;
+  /* memory: orange. Only for what the learner has learned. */
+  --glow: #ff9500;
+  --glow-strong: #a15c00;
+  --glow-deep: #c27400;
+  --glow-soft: #ff95001f;
+  --glow-line: #ff950066;
+  --on-glow: #2a1800;
 
-  --good: #15803d;
+  /* status: meaning only */
+  --good: #1f7a36;
   --warm: #946200;
   --hot: #c2410c;
-  --bad: #d92d20;
-  --bad-dim: #d92d2099;
-  --info: #0369a1;
-  --ai: #c0267e;
-  --ai-text: #9d1f68;
+  --bad: #d70015;
+  --bad-dim: #d7001599;
+  --info: #0066cc;
+  --ai: #0071e3;
+  --ai-text: #0066cc;
 
-  --wire: #cbbfa8;
-  --wire-live: #8f86a8;
-  --grid: #ebe3d3;
-  --code-bg: #15142f; /* code stays dark in both themes: one syntax palette, same look everywhere */
-  --code-text: #dfdbf4;
+  /* canvas + code */
+  --wire: #c7c7cc;
+  --wire-live: #8e8e93;
+  --grid: #ececf0;
+  --code-bg: #1d1d1f; /* code stays dark in both themes: one syntax palette, same look everywhere */
+  --code-text: #f5f5f7;
 
-  --shadow: 0 1px 2px #211d3f0f, 0 8px 22px #211d3f12;
-  --shadow-lg: 0 18px 44px #211d3f26;
-  --ring: 0 0 0 3px #5b45e040;
-  --scrim: #211d3f59;
+  /* depth: almost none */
+  --shadow: 0 1px 2px #0000000a, 0 4px 16px #0000000f;
+  --shadow-lg: 0 12px 40px #0000001f;
+  --ring: 0 0 0 4px #0071e340;
+  --scrim: #00000066;
   color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #000000;
+  --bg-2: #0a0a0b;
+  --panel: #161617;
+  --panel-2: #1d1d1f;
+  --panel-3: #2c2c2e;
+  --line: #262628;
+  --line-2: #3a3a3c;
+  --line-3: #545458;
+
+  --text: #f5f5f7;
+  --text-2: #d2d2d7;
+  --muted: #a1a1a6;
+  --faint: #8e8e93;
+  --prose: #e8e8ed;
+
+  --accent: #0071e3;
+  --accent-strong: #2997ff;
+  --accent-deep: #0058b0;
+  --accent-2: #2997ff;
+  --accent-soft: #0a84ff26;
+  --accent-line: #0a84ff66;
+  --on-accent: #ffffff;
+
+  --glow: #ff9f0a;
+  --glow-strong: #ffb340;
+  --glow-deep: #c27400;
+  --glow-soft: #ff9f0a24;
+  --glow-line: #ff9f0a59;
+  --on-glow: #2a1800;
+
+  --good: #30d158;
+  --warm: #ffd60a;
+  --hot: #ff8a4c;
+  --bad: #ff453a;
+  --bad-dim: #ff453a99;
+  --info: #64d2ff;
+  --ai: #2997ff;
+  --ai-text: #6cb6ff;
+
+  --wire: #3a3a3c;
+  --wire-live: #6e6e73;
+  --grid: #1a1a1c;
+  --code-bg: #111113;
+  --code-text: #f5f5f7;
+
+  --shadow: 0 0 0 1px #ffffff0a inset, 0 8px 24px #00000066;
+  --shadow-lg: 0 0 0 1px #ffffff0d inset, 0 24px 60px #00000099;
+  --ring: 0 0 0 4px #0a84ff59;
+  --scrim: #000000a6;
+  color-scheme: dark;
 }
 
 /* shape, rhythm, type: identical in both themes */
 :root {
   --r-sm: 10px;
   --r: 14px;
-  --r-lg: 20px;
+  --r-lg: 18px;
   --radius: var(--r);
-  /* the "lip": a 3px ledge under anything you can press, so it reads as a physical key */
-  --lip: 3px;
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  /* no ledge under buttons any more; the name stays so older app CSS that reads it still works */
+  --lip: 0px;
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --spring: cubic-bezier(0.3, 1.3, 0.5, 1);
   --nav-h: 56px;
 
-  --font: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
-  --mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* reading: one body size and a line of about 70 characters, in every path */
+  --read-size: 1.0625rem;
+  --read-lh: 1.65;
+  --measure: 62ch;
+
+  /* one typeface: San Francisco where the system has it, Inter (shipped in fonts/) everywhere else */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Variable", Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono Variable", "JetBrains Mono", Menlo, Consolas, monospace;
 }

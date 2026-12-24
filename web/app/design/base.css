@@ -227,7 +227,7 @@ a.card:hover { border-color: var(--line-2); text-decoration: none; transform: tr
 .credit-links a:hover { color: var(--text); background: var(--panel-2); text-decoration: none; }
 .credit-links a:focus-visible { box-shadow: var(--ring); }
 .credit-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 560px) { .credit-wide { display: none; } } /* phones: "Kushal Rana · Learn in Public" */
+@media (max-width: 560px) { .credit-wide { display: none; } } /* phones: "Kushal Rana · Kuna Learn" */
 
 
 /* ---------- on-demand AI + chat assistant ---------- */
@@ -296,7 +296,7 @@ a.card:hover { border-color: var(--line-2); text-decoration: none; transform: tr
 .nav-progress.active { color: var(--text); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line); }
 .nav-progress.active svg { color: var(--accent-strong); }
 
-/* <kr-roadmaps>, the Learn in Public switcher (design/roadmaps.js), collapses its label together with the nav labels */
+/* <kr-roadmaps>, the Kuna Learn path switcher (design/roadmaps.js), collapses its label together with the nav labels */
 @media (max-width: 1180px) {
   kr-roadmaps::part(label) { display: none; }
   kr-roadmaps::part(button) { padding: 0; width: 34px; justify-content: center; }

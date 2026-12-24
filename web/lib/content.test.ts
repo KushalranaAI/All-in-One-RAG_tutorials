@@ -1,8 +1,21 @@
 // The app derives everything from the course's Markdown. These checks fail loudly if a README change breaks that.
 import { describe, expect, it } from "vitest";
-import { commandsIn, flatLessons, getLesson, getProjects, getSections, getToolkit } from "./content";
+import { commandsIn, flatLessons, getLesson, getProjects, getSections, getToolkit, readMinutes } from "./content";
 
 describe("course content", () => {
+  it("reads a goal that wraps onto a second line as one sentence", () => {
+    const day4 = flatLessons().find((l) => l.order === 4)!;
+    expect(day4.summary).toMatch(/make sense on their own\.$/);
+    expect(getLesson(day4.section, day4.slug)!.body).not.toMatch(/^make sense/);
+  });
+
+  it("computes reading time at 220 words a minute, never below 1, without code blocks", () => {
+    expect(readMinutes("")).toBe(1);
+    expect(readMinutes("word ".repeat(220))).toBe(1);
+    expect(readMinutes("word ".repeat(221))).toBe(2);
+    expect(readMinutes("word ".repeat(10) + "\n```py\n" + "x = 1\n".repeat(500) + "```\n")).toBe(1);
+  });
+
   it("finds four weeks and thirty days, in order", () => {
     const weeks = getSections();
     expect(weeks.map((w) => w.slug)).toEqual(["week-1", "week-2", "week-3", "week-4"]);

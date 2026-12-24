@@ -1,4 +1,4 @@
-// Learning progress: completed lessons, visits, daily activity (for streaks), notes and quiz scores.
+// Learning progress: completed lessons, visits, daily activity (for the activity chart), notes and quiz scores.
 // Lives in localStorage only. Ids: "07-regression/01-linear-regression", "project/01-house-prices", "project/01-house-prices/2".
 import { jsonStore, useStore } from "./localstore";
 
@@ -85,28 +85,4 @@ export function importProgress(json: string): boolean {
   } catch {
     return false;
   }
-}
-
-/** Consecutive active days ending today (or yesterday, so the streak survives until you've had today's session). */
-export function streak(p: Progress): { current: number; longest: number; activeToday: boolean } {
-  const active = new Set(Object.keys(p.days).filter((k) => p.days[k] > 0));
-  const activeToday = active.has(dayKey());
-  const cursor = new Date();
-  if (!activeToday) cursor.setDate(cursor.getDate() - 1);
-  let current = 0;
-  while (active.has(dayKey(cursor))) {
-    current++;
-    cursor.setDate(cursor.getDate() - 1);
-  }
-  const sorted = [...active].sort();
-  let longest = 0;
-  let run = 0;
-  let prev: Date | null = null;
-  for (const k of sorted) {
-    const d = new Date(`${k}T00:00:00`);
-    run = prev && Math.round((d.getTime() - prev.getTime()) / 86_400_000) === 1 ? run + 1 : 1;
-    longest = Math.max(longest, run);
-    prev = d;
-  }
-  return { current, longest: Math.max(longest, current), activeToday };
 }

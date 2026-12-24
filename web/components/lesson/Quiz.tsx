@@ -82,7 +82,7 @@ export default function Quiz({ id, title, text }: { id: string; title: string; t
         <div>
           <h3 style={{ margin: 0 }}>Check your understanding</h3>
           <p className="muted" style={{ margin: "4px 0 0" }}>
-            Your AI tutor writes five questions from this lesson. Wrong answers are the best teachers.
+            Ask AI writes five questions from this lesson.
             {best && <> Best score so far: <b>{best.score}/{best.total}</b>.</>}
           </p>
         </div>
@@ -135,7 +135,7 @@ export default function Quiz({ id, title, text }: { id: string; title: string; t
       {finished && questions && (
         <div className="card score" role="status">
           <b>You scored {score} / {questions.length}</b>
-          <span className="muted">{score === questions.length ? "Perfect - you've got this one." : score >= questions.length / 2 ? "Solid. Review the explanations you missed." : "Worth another pass through the Learn step - then try a fresh quiz."}</span>
+          <span className="muted">{score === questions.length ? "All correct." : score >= questions.length / 2 ? "Solid. Review the explanations you missed." : "Read the lesson text again, then try a new quiz."}</span>
         </div>
       )}
     </div>

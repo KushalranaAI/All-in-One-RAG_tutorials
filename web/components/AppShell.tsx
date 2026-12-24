@@ -32,12 +32,6 @@ function Frame({ nav, children }: { nav: Nav; children: React.ReactNode }) {
   return (
     <div className="app" data-ai={ai.open ? "open" : "closed"} data-ai-wide={ai.expanded ? "" : undefined} style={{ "--ai-w": `${ai.expanded ? EXPANDED_WIDTH : ai.width}px` } as React.CSSProperties}>
       <a href="#main" className="skip-link">Skip to content</a>
-      {process.env.NEXT_PUBLIC_STATIC_EXPORT === "1" && (
-        <div className="hosted-banner" role="note">
-          Hosted preview. Run buttons and Azure OpenAI need the local app:{" "}
-          <a href={process.env.NEXT_PUBLIC_REPO_URL} target="_blank" rel="noreferrer">clone the repo</a> and run <code>python start.py</code>.
-        </div>
-      )}
       <TopNav nav={nav} onMenu={() => setMenu((m) => !m)} hasOutline={hasOutline} />
       <div className={`app-body${hasOutline ? " has-outline" : ""}`}>
         {hasOutline && <Outline nav={nav} open={menu} onNavigate={() => setMenu(false)} />}

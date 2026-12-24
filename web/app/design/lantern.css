@@ -1,74 +1,93 @@
 /* =========================================================================
-   Lantern - the Learn in Public design system: the skin.
+   Kuna Learn design system: the skin.
    Loaded LAST in every app, after tokens.css and the app's own stylesheet, so one file gives the
    shared class names (.btn, .card, .nav, .pill, .eyebrow, .hero ...) the same shape everywhere,
    whether the app imports base.css or carries its own copy of those rules.
    Reference copy: design-system/design/lantern.css (`node design-system/sync.mjs`).
 
-   Three ideas, and nothing else:
-   1. Type with a voice: Fraunces for the two top heading levels, Inter for everything you read.
-   2. The lip: anything you can press sits on a 3px ledge and goes down when you press it.
-   3. Amber means memory. Only lanterns, recall cards and the "walked" trail may use --glow.
+   Four ideas, after Apple's interface guidelines, and nothing else:
+   1. One typeface. Hierarchy comes from size, weight and space, never from a second font or a colour.
+   2. Flat and quiet. No gradients, no ledges, no glow. A surface is a soft grey tile; a button is a pill.
+   3. Colour means something. Blue: you can act on this. Orange: your own memory. Nothing else is coloured.
+   4. One reading column: the same body size and line length in every lesson of every path.
    ========================================================================= */
 
 /* ---------- 1. type ---------- */
-h1, h2, .section-title, .brand { font-family: var(--display); }
-h1 { font-weight: 600; letter-spacing: -0.02em; font-variation-settings: "opsz" 144; }
-h2, .section-title { font-weight: 600; letter-spacing: -0.012em; }
+body { font-family: var(--font); }
+h1, h2, h3, .section-title, .brand { font-family: var(--display); font-variation-settings: normal; }
+h1 { font-weight: 700; letter-spacing: -0.028em; }
+h2, .section-title { font-weight: 650; letter-spacing: -0.02em; }
+h3 { font-weight: 600; letter-spacing: -0.012em; }
 .section-title { font-size: 1.3rem; }
-.brand { font-weight: 650; letter-spacing: -0.01em; font-size: 1.02rem; }
-.hero h1 { font-weight: 600; letter-spacing: -0.03em; }
-.hero h1 em { font-style: italic; background: linear-gradient(100deg, var(--accent-strong) 10%, var(--glow) 95%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 0.08em; }
-.eyebrow { color: var(--accent-strong); letter-spacing: 0.11em; font-weight: 650; }
-::selection { background: color-mix(in srgb, var(--accent) 38%, transparent); }
+.brand { font-weight: 650; letter-spacing: -0.015em; font-size: 1rem; }
+.hero h1 { font-weight: 700; letter-spacing: -0.035em; }
+/* the emphasised word in a home title is plain text now: no italic, no gradient */
+.hero h1 em { font-style: normal; background: none; -webkit-background-clip: border-box; background-clip: border-box; color: inherit; -webkit-text-fill-color: currentColor; padding: 0; }
+.eyebrow { color: var(--muted); letter-spacing: 0.04em; font-weight: 600; }
+::selection { background: color-mix(in srgb, var(--accent) 24%, transparent); }
 
-/* ---------- 2. the lip: buttons ---------- */
-.btn { border-radius: var(--r-sm); border-color: var(--line-2); box-shadow: 0 var(--lip) 0 var(--line-2); font-weight: 600; transition: transform 0.08s, box-shadow 0.08s, background 0.15s, border-color 0.15s, color 0.15s; }
-.btn:hover { box-shadow: 0 var(--lip) 0 var(--line-3); }
-.btn:active { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--line-2); }
-.btn:focus-visible { box-shadow: 0 var(--lip) 0 var(--line-2), var(--ring); border-radius: var(--r-sm); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 var(--lip) 0 var(--accent-deep); }
-.btn.primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); box-shadow: 0 var(--lip) 0 var(--accent-deep); }
-.btn.primary:active { box-shadow: 0 0 0 var(--accent-deep); }
-.btn.primary:focus-visible { box-shadow: 0 var(--lip) 0 var(--accent-deep), var(--ring); }
+/* ---------- 2. buttons: flat pills ---------- */
+.btn { border-radius: 980px; border-color: transparent; background: var(--panel-2); box-shadow: none; font-weight: 500; transition: background 0.15s, color 0.15s, opacity 0.15s, filter 0.15s; }
+.btn:hover { background: var(--panel-3); border-color: transparent; box-shadow: none; }
+.btn:active { transform: none; opacity: 0.8; box-shadow: none; }
+.btn:focus-visible { box-shadow: var(--ring); border-radius: 980px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: none; }
+.btn.primary:hover { background: var(--accent); border-color: var(--accent); box-shadow: none; filter: brightness(1.1); }
+.btn.primary:active { box-shadow: none; }
+.btn.primary:focus-visible { box-shadow: var(--ring); }
+.btn.ghost { background: transparent; }
 .btn.ghost, .btn.ghost:hover, .btn.ghost:active { box-shadow: none; }
-.btn.ghost:active { transform: none; }
-.btn.done { box-shadow: 0 var(--lip) 0 color-mix(in srgb, var(--good) 38%, transparent); }
-.btn.big, .btn.lg { border-radius: var(--r); }
-.btn:disabled, .btn[disabled] { transform: none; box-shadow: none; }
+.btn.done { box-shadow: none; }
+.btn.big, .btn.lg { border-radius: 980px; }
+.btn:disabled, .btn[disabled] { transform: none; box-shadow: none; filter: none; }
 .icon-btn { border-radius: var(--r-sm); }
 
-/* ---------- surfaces ---------- */
-.card { border-radius: var(--r-lg); box-shadow: 0 2px 0 var(--line); }
-a.card:hover, button.card:hover { box-shadow: 0 2px 0 var(--line-2), var(--shadow); }
-.pill { border-radius: 99px; font-weight: 600; }
-.nav { background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); border-bottom-color: var(--line); }
-.nav nav a { border-radius: var(--r-sm); }
-.nav nav a.active { background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line-2), inset 0 -2px 0 var(--accent); }
-.nav nav a.active svg { color: var(--accent-strong); }
+/* ---------- surfaces: soft tiles, hairlines, no shadows ---------- */
+.card { border-radius: var(--r-lg); border-color: transparent; box-shadow: none; }
+a.card:hover, button.card:hover { border-color: var(--line-2); box-shadow: none; }
+.pill { border-radius: 99px; font-weight: 500; }
+.nav { background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: saturate(1.8) blur(20px); -webkit-backdrop-filter: saturate(1.8) blur(20px); border-bottom-color: var(--line); }
+.nav nav a { border-radius: 980px; }
+.nav nav a.active { background: var(--panel-2); box-shadow: none; color: var(--text); }
+.nav nav a.active svg { color: currentColor; }
 .meter, .bar { background: var(--panel-3); }
-.resume-card { background: linear-gradient(135deg, var(--accent-soft), transparent 60%), var(--panel); border-color: var(--accent-line); border-radius: var(--r-lg); box-shadow: 0 2px 0 var(--accent-line); }
-.resume-card:hover { border-color: var(--accent); }
-.hero-visual { border-radius: 24px; background: radial-gradient(circle at 72% 12%, color-mix(in srgb, var(--world, var(--accent)) 14%, transparent), transparent 58%), var(--bg-2); }
-.hero-dot { fill: var(--accent-strong); }
-.chat-fab { background: var(--accent); color: var(--on-accent); border: 0; box-shadow: 0 var(--lip) 0 var(--accent-deep), 0 10px 26px color-mix(in srgb, var(--accent) 30%, transparent); }
-.chat-fab:hover { box-shadow: 0 var(--lip) 0 var(--accent-deep), 0 14px 32px color-mix(in srgb, var(--accent) 40%, transparent); }
-.chat-fab.open { background: var(--panel-3); color: var(--text); box-shadow: var(--shadow); }
-.how-num { color: var(--accent-strong); }
+.resume-card { background: var(--panel); border-color: transparent; border-radius: var(--r-lg); box-shadow: none; }
+.resume-card:hover { border-color: var(--line-2); }
+.hero-visual { border-radius: 24px; background: var(--panel); border-color: transparent; }
+.hero-dot { fill: var(--accent); }
+.chat-fab { background: var(--accent); color: var(--on-accent); border: 0; box-shadow: var(--shadow-lg); }
+.chat-fab:hover { box-shadow: var(--shadow-lg); filter: brightness(1.1); }
+.chat-fab.open { background: var(--panel-3); color: var(--text); box-shadow: var(--shadow); filter: none; }
+.how-num { color: var(--muted); }
 input[type="range"]::-webkit-slider-thumb { background: var(--accent); }
 :not(pre) > code { border-radius: 6px; }
+/* each app's own logo tile: monochrome, like the tiles in the path switcher */
+.logo > rect:first-child { fill: var(--text); }
+.logo [stroke="var(--on-accent)"] { stroke: var(--bg); }
+.logo [fill="var(--on-accent)"] { fill: var(--bg); }
 
-/* ---------- 3. the world on a page ---------- */
-/* the map on a home page, the guide above a simulation, the recall card at the end of a lesson */
+/* ---------- 3. the shared elements on a page ---------- */
+/* the path overview on a home page, the note above a simulation, the recall card at the end of a lesson */
 kr-world { display: block; margin: 8px 0 36px; }
 kr-recall { display: block; margin: 36px 0 24px; max-width: 760px; }
 kr-guide { display: block; }
-kr-guide.kr-announce { margin: 0 0 22px; max-width: 640px; }
+.brand small { font: 500 0.82em var(--font); letter-spacing: 0; color: var(--muted); margin-left: 4px; } /* the path name beside "Kuna Learn" */
+kr-guide.kr-announce { margin: 0 0 22px; max-width: var(--measure); }
 kr-guide.kr-host { margin: 0 0 12px; }
 .nav kr-lantern { margin-left: -4px; }
-/* a character as a packet on a canvas edge (React Flow edges are SVG) */
+/* a path marker as a packet on a canvas edge (React Flow edges are SVG) */
 .kr-packet { pointer-events: none; overflow: visible; }
-.kr-packet.bad svg > :not(.krc-eyes) { fill: var(--bad); }
+.kr-packet.bad svg > * { fill: var(--bad); }
+
+/* ---------- 4. reading ---------- */
+/* Every app renders lesson text inside .prose. Running text keeps to the measure; code, tables and
+   diagrams may use the full column. Sections are set apart by space and a clear heading, not by boxes. */
+.prose { font-family: var(--font); font-size: var(--read-size); line-height: var(--read-lh); color: var(--prose); }
+.prose > :where(p, ul, ol, dl, blockquote, h1, h2, h3, h4) { max-width: var(--measure); }
+.prose h2 { font-size: 1.65rem; line-height: 1.15; font-weight: 650; letter-spacing: -0.022em; margin: 2.4em 0 0.6em; }
+.prose h3 { font-size: 1.2rem; line-height: 1.25; font-weight: 600; letter-spacing: -0.014em; margin: 1.9em 0 0.5em; }
+.prose strong { color: var(--text); font-weight: 600; }
+.prose blockquote { border-left: 3px solid var(--line-2); background: none; border-radius: 0; color: var(--text-2); }
 
 @media (max-width: 640px) {
   kr-world { margin-bottom: 28px; }

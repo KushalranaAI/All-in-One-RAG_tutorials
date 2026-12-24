@@ -1,29 +1,32 @@
 /* =========================================================================
-   Lantern design system - the world: five framework-free custom elements, shared by every roadmap.
+   Kuna Learn design system - the shared elements: framework-free custom elements used by every path.
    Reference copy: design-system/design/world.js (`node design-system/sync.mjs` copies it into each app).
 
    <kr-world current="ml" here="03-trees" resume-href="…" resume-label="…">
-       The course as a trail of places. Set `el.places = [{ id, title, href, done, total, sub? }]`
-       (or a JSON `places` attribute). Nothing is locked: every stop is a link. Pip stands where you are.
-   <kr-guide name="hop" mood="think" say="…">
-       A character with a job: it says one thing about what is on screen, in the second person.
-       Used at the top of simulations and sandboxes. Children replace `say`.
+       The path overview for a home page: every section with its progress, and the one next step.
+       Set `el.places = [{ id, title, href, done, total, sub? }]` (or a JSON `places` attribute).
+       Nothing is locked: every section is a link.
+   <kr-guide say="…" tone="good|bad|glow">
+       A plain note about what is on screen: the reading of a simulation result, a hint. Children
+       replace `say`. With class "kr-announce" it is the one-time note on how lessons work, shown on
+       the first lesson a learner opens and never again.
    <kr-recall world="ml" lesson-id="…" title="…" href="…" source="article">
-       The end of a lesson: explain it back to Pip before you see the key points, then say honestly
-       how it went. That lights the lesson's lantern and schedules the next recall (memory.js).
+       The end of a lesson: recall it from memory before the key points are shown, then grade yourself.
+       That saves the lesson for spaced review (memory.js).
        Key points come from `cues` / `qa` (JSON attributes or properties) or are read from `source`.
    <kr-lantern world="ml">
-       The lantern in the top bar: how many lanterns are dim, and the review session itself.
+       "Review" in the top bar: how many lessons are due, and the review session itself.
        With `href` (and `due`) it is only a link, for apps that already have their own review page.
-   <kr-character name="pip" mood="happy" size="64">
-       One character, on its own.
+   <kr-character name="hop" size="34">
+       One path marker, on its own.
 
    Each renders into a shadow root and reads the shared tokens (design/tokens.css), so it follows
-   the app's theme. Motion stops under prefers-reduced-motion.
+   the app's theme. Motion stops under prefers-reduced-motion. Element and file names are kept from
+   the earlier system so no app markup changes.
    ========================================================================= */
 
-import { CAST, CHARACTER_CSS, characterSvg, lanternSvg, localOf } from "./characters.js";
-import { LANTERN_EVENT, dueOf, grade, levelOf, light, read, summary, whenText } from "./memory.js";
+import { CHARACTER_CSS, characterSvg, lanternSvg } from "./characters.js";
+import { LANTERN_EVENT, dueOf, grade, light, read, summary, whenText } from "./memory.js";
 import { ROADMAPS, roadmapById, tileSvg, worldOf } from "./roadmaps.js";
 
 export { CAST, characterSvg, characterInner, lanternSvg, localOf } from "./characters.js";
@@ -42,13 +45,13 @@ const BASE_CSS = `
 a { color: inherit; text-decoration: none; }
 p { margin: 0; }
 :focus-visible { outline: none; box-shadow: var(--ring, 0 0 0 3px #9d8cff59); border-radius: 8px; }
-.kbtn { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 7px 15px; border-radius: var(--r-sm, 10px); font-size: 0.875rem; font-weight: 600; line-height: 1.25; color: var(--text, #f1eeff); background: var(--panel-2, #242347); border: 1px solid var(--line-2, #3d3b6c); box-shadow: 0 var(--lip, 3px) 0 var(--line-2, #3d3b6c); transition: transform 0.08s, box-shadow 0.08s, background 0.15s; }
+.kbtn { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 7px 16px; border-radius: 980px; font-size: 0.875rem; font-weight: 500; line-height: 1.25; color: var(--text, #f1eeff); background: var(--panel-2, #242347); border: 1px solid var(--line-2, #3d3b6c); box-shadow: 0 var(--lip, 3px) 0 var(--line-2, #3d3b6c); transition: transform 0.08s, box-shadow 0.08s, background 0.15s; }
 .kbtn:hover { background: var(--panel-3, #302e5a); }
-.kbtn:active { transform: translateY(var(--lip, 3px)); box-shadow: 0 0 0 var(--line-2, #3d3b6c); }
-.kbtn:focus-visible { box-shadow: 0 var(--lip, 3px) 0 var(--line-2, #3d3b6c), var(--ring, 0 0 0 3px #9d8cff59); border-radius: var(--r-sm, 10px); }
+.kbtn:active { opacity: 0.8; }
+.kbtn:focus-visible { box-shadow: 0 var(--lip, 3px) 0 var(--line-2, #3d3b6c), var(--ring, 0 0 0 3px #9d8cff59); border-radius: 980px; }
 @media (pointer: coarse) { .kbtn { min-height: 44px; } }
 .kbtn.primary { background: var(--accent, #9d8cff); border-color: var(--accent, #9d8cff); color: var(--on-accent, #14112e); box-shadow: 0 var(--lip, 3px) 0 var(--accent-deep, #6a58d6); }
-.kbtn.primary:hover { background: var(--accent-strong, #b9acff); }
+.kbtn.primary:hover { filter: brightness(1.1); }
 .kbtn.primary:active { box-shadow: 0 0 0 var(--accent-deep, #6a58d6); }
 .kbtn.glow { background: var(--glow, #ffb938); border-color: var(--glow, #ffb938); color: var(--on-glow, #2a1c00); box-shadow: 0 var(--lip, 3px) 0 var(--glow-deep, #c98412); }
 .kbtn.glow:active { box-shadow: 0 0 0 var(--glow-deep, #c98412); }
@@ -95,96 +98,96 @@ const Base = typeof HTMLElement === "undefined" ? class {} : HTMLElement;
 
 /* ---------- <kr-character> ---------- */
 class KrCharacter extends Base {
-  static observedAttributes = ["name", "mood", "size"];
+  static observedAttributes = ["name", "size"];
   constructor() {
     super();
     this.root = this.attachShadow({ mode: "open" });
-    adopt(this.root, `:host { display: inline-block; line-height: 0; }${BASE_CSS}`);
+    adopt(this.root, `:host { display: inline-block; line-height: 0; vertical-align: middle; }${BASE_CSS}`);
   }
   connectedCallback() { this.render(); }
   attributeChangedCallback() { if (this.isConnected) this.render(); }
   render() {
-    const name = this.getAttribute("name") || "pip";
-    paint(this.root, characterSvg(name, { mood: this.getAttribute("mood") || "idle", size: Number(this.getAttribute("size")) || 64, title: this.getAttribute("aria-label") || "" }));
+    paint(this.root, characterSvg(this.getAttribute("name") || "pip", { size: Number(this.getAttribute("size")) || 64, title: this.getAttribute("aria-label") || "" }));
   }
 }
 
 /* ---------- <kr-guide> ---------- */
-const BUBBLE_CSS = `
-.g { display: flex; align-items: flex-end; gap: 4px; }
-.who { flex: none; line-height: 0; }
-.bubble { position: relative; min-width: 0; margin-bottom: 14px; padding: 10px 14px; border-radius: var(--r-lg, 20px); border-bottom-left-radius: 6px; background: var(--panel, #1b1a3a); border: 1px solid var(--line-2, #3d3b6c); color: var(--text-2, #cbc6e8); font-size: 0.9rem; line-height: 1.5; }
-.bubble b.n { display: block; margin-bottom: 1px; color: var(--text, #f1eeff); font-size: 0.72rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; }
-`;
-const GUIDE_CSS = `
+const ANNOUNCE_KEY = "kr:announce:v1";
+const announced = () => { try { return !!localStorage.getItem(ANNOUNCE_KEY); } catch { return false; } };
+const NOTE_CSS = `
 :host { display: block; }
-:host { container-type: inline-size; }
-@container (max-width: 460px) { .who svg { width: 44px; height: 44px; } .bubble { font-size: 0.86rem; padding: 9px 12px; } }
-:host([side="right"]) .g { flex-direction: row-reverse; }
-:host([side="right"]) .bubble { border-bottom-left-radius: var(--r-lg, 20px); border-bottom-right-radius: 6px; }
-:host([tone="good"]) .bubble { border-color: color-mix(in srgb, var(--good, #3ddc84) 45%, transparent); background: color-mix(in srgb, var(--good, #3ddc84) 7%, var(--panel, #1b1a3a)); }
-:host([tone="bad"]) .bubble { border-color: color-mix(in srgb, var(--bad, #ff6b6b) 45%, transparent); background: color-mix(in srgb, var(--bad, #ff6b6b) 7%, var(--panel, #1b1a3a)); }
-:host([tone="glow"]) .bubble { border-color: var(--glow-line, #ffb93859); background: color-mix(in srgb, var(--glow, #ffb938) 8%, var(--panel, #1b1a3a)); }
+.note { padding: 11px 15px; border-radius: var(--r-sm, 10px); border: 1px solid var(--line, #2b2a52); border-left: 3px solid var(--accent-line, #9d8cff55); background: var(--panel, #1b1a3a); color: var(--text-2, #cbc6e8); font-size: 0.92rem; line-height: 1.55; }
+.note b.n { display: block; margin-bottom: 2px; color: var(--text, #f1eeff); font-size: 0.72rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; }
+:host([tone="good"]) .note { border-left-color: var(--good, #3ddc84); background: color-mix(in srgb, var(--good, #3ddc84) 6%, var(--panel, #1b1a3a)); }
+:host([tone="bad"]) .note { border-left-color: var(--bad, #ff6b6b); background: color-mix(in srgb, var(--bad, #ff6b6b) 6%, var(--panel, #1b1a3a)); }
+:host([tone="glow"]) .note { border-left-color: var(--glow, #ffb938); background: color-mix(in srgb, var(--glow, #ffb938) 7%, var(--panel, #1b1a3a)); }
 ::slotted(a) { color: var(--accent-strong, #b9acff) !important; font-weight: 600; }
 ::slotted(p) { margin: 0; }
 `;
 class KrGuide extends Base {
-  static observedAttributes = ["name", "mood", "say", "size", "label"];
+  static observedAttributes = ["say", "label"];
   constructor() {
     super();
     this.root = this.attachShadow({ mode: "open" });
-    adopt(this.root, BASE_CSS + BUBBLE_CSS + GUIDE_CSS);
+    adopt(this.root, BASE_CSS + NOTE_CSS);
+    this.seen = () => { if (this.showing) try { localStorage.setItem(ANNOUNCE_KEY, "1"); } catch { /* private mode */ } };
   }
-  connectedCallback() { this.render(); }
+  connectedCallback() {
+    this.render();
+    window.addEventListener("pagehide", this.seen);
+  }
+  /** Leaving the first lesson is what counts as having read the note. */
+  disconnectedCallback() {
+    window.removeEventListener("pagehide", this.seen);
+    this.seen();
+  }
   attributeChangedCallback() { if (this.isConnected) this.render(); }
   render() {
-    const name = CAST[this.getAttribute("name")] ? this.getAttribute("name") : "pip";
-    const label = this.getAttribute("label") ?? CAST[name].name;
-    paint(
-      this.root,
-      `<div class="g" part="guide"><span class="who">${characterSvg(name, { mood: this.getAttribute("mood") || "idle", size: Number(this.getAttribute("size")) || 60 })}</span>` +
-        `<div class="bubble" part="bubble">${label ? `<b class="n">${esc(label)}</b>` : ""}<slot>${esc(this.getAttribute("say"))}</slot></div></div>`,
-    );
+    const label = this.getAttribute("label");
+    if (!this.classList.contains("kr-announce")) {
+      paint(this.root, `<div class="note" part="guide bubble">${label ? `<b class="n">${esc(label)}</b>` : ""}<slot>${esc(this.getAttribute("say"))}</slot></div>`);
+      return;
+    }
+    // The same sentence above every lesson stops being read. Say it once, on the first lesson only.
+    if (!this.showing && announced()) { this.hidden = true; paint(this.root, ""); return; }
+    this.showing = true;
+    paint(this.root, `<div class="note" part="guide bubble"><b class="n">How lessons work here</b>Read so that you could explain it. Every lesson ends by asking you to recall it from memory, and its key points stay hidden until you have answered. What you recall is saved for spaced review.</div>`);
   }
 }
 
 /* ---------- <kr-world> ---------- */
 const WORLD_CSS = `
 :host { display: block; --world: #ffb938; }
-.map { position: relative; border-radius: var(--r-lg, 20px); border: 1px solid var(--line, #2b2a52); background: radial-gradient(ellipse 70% 60% at 88% 0%, color-mix(in srgb, var(--world) 15%, transparent), transparent 70%), var(--bg-2, #151430); overflow: hidden; }
-.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 28px; padding: 22px 24px 4px; }
-.top h2 { margin: 2px 0 4px; font-family: var(--display, inherit); font-size: 1.55rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.15; color: var(--text, #f1eeff); }
-.top .count { color: var(--muted, #9a94bf); font-size: 0.86rem; }
+.map { border-radius: var(--r-lg, 20px); border: 1px solid var(--line, #2b2a52); background: var(--bg-2, #151430); overflow: hidden; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; padding: 22px 24px 18px; border-bottom: 1px solid var(--line, #2b2a52); }
+.top h2 { margin: 2px 0 4px; font-family: var(--display, inherit); font-size: 1.45rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.15; color: var(--text, #f1eeff); }
+.top .count { color: var(--muted, #9a94bf); font-size: 0.86rem; font-variant-numeric: tabular-nums; }
 .top .count b { color: var(--glow-strong, #ffd27a); font-weight: 650; }
-.say a { color: var(--accent-strong, #b9acff); font-weight: 600; }
-.say a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.say .relight { all: unset; cursor: pointer; color: var(--glow-strong, #ffd27a); font-weight: 650; border-radius: 6px; }
-.say .relight:hover { text-decoration: underline; text-underline-offset: 3px; }
-.trail { position: relative; margin: 6px 0 8px; }
-.trail svg.path { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.trail .way { fill: none; stroke: var(--line-2, #3d3b6c); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1 13; }
-.trail .walked { fill: none; stroke: var(--glow, #ffb938); stroke-width: 6; stroke-linecap: round; opacity: 0.85; }
-ol { list-style: none; margin: 0; padding: 0; }
-li { position: absolute; width: 148px; margin-left: -74px; transform: translateY(-34px); }
-.stop { display: flex; flex-direction: column; align-items: center; gap: 9px; text-align: center; border-radius: 14px; }
-.disc { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--panel-2, #242347); border: 2px solid var(--line-2, #3d3b6c); box-shadow: 0 5px 0 var(--line-2, #3d3b6c); color: var(--muted, #9a94bf); transition: transform 0.12s var(--spring, ease), box-shadow 0.12s; }
-.stop:hover .disc { transform: translateY(-2px); box-shadow: 0 7px 0 var(--line-2, #3d3b6c); }
-.stop:active .disc { transform: translateY(4px); box-shadow: 0 1px 0 var(--line-2, #3d3b6c); }
-.stop.part .disc { border-color: var(--glow-line, #ffb93859); }
-.stop.done .disc { background: color-mix(in srgb, var(--glow, #ffb938) 22%, var(--panel-2, #242347)); border-color: var(--glow, #ffb938); box-shadow: 0 5px 0 var(--glow-deep, #c98412); color: var(--glow-deep, #c98412); }
-.stop.done:hover .disc { box-shadow: 0 7px 0 var(--glow-deep, #c98412); }
-.stop.here .disc { border-color: var(--accent, #9d8cff); box-shadow: 0 5px 0 var(--accent-deep, #6a58d6), 0 0 0 5px var(--accent-soft, #9d8cff1f); }
-.ring { position: absolute; inset: -7px; width: 78px; height: 78px; transform: rotate(-90deg); pointer-events: none; }
-.ring circle { fill: none; stroke: var(--glow, #ffb938); stroke-width: 3.500; stroke-linecap: round; }
-.num { position: absolute; right: -5px; bottom: -4px; min-width: 22px; height: 22px; padding: 0 5px; display: grid; place-items: center; border-radius: 99px; background: var(--bg-2, #151430); border: 1.500px solid var(--line-2, #3d3b6c); color: var(--text-2, #cbc6e8); font-size: 0.68rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.stop.done .num { background: var(--good, #3ddc84); border-color: var(--good, #3ddc84); color: #06260f; }
-.label b { display: block; color: var(--text, #f1eeff); font-size: 0.84rem; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.label small { display: block; margin-top: 2px; color: var(--muted, #9a94bf); font-size: 0.74rem; font-variant-numeric: tabular-nums; }
-.stop.here .label b { color: var(--accent-strong, #b9acff); }
-.pip { position: absolute; left: 50%; top: -47px; margin-left: -26px; pointer-events: none; }
-.goal { position: absolute; pointer-events: none; transform: translate(-50%, -100%); }
+.next { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; max-width: 560px; color: var(--text-2, #cbc6e8); font-size: 0.92rem; line-height: 1.5; }
+.next p { flex: 1 1 220px; }
+.next p b { color: var(--text, #f1eeff); }
+.next a.kbtn { max-width: 100%; }
+.next a.kbtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.next a.more { color: var(--accent-strong, #b9acff); font-weight: 600; font-size: 0.86rem; border-radius: 6px; }
+.next a.more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.can { display: flex; flex-wrap: wrap; gap: 8px 28px; padding: 14px 24px; border-bottom: 1px solid var(--line, #2b2a52); }
+.can .eyebrow { flex: none; padding-top: 3px; }
+.can ul { flex: 1 1 520px; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px 24px; color: var(--text-2, #cbc6e8); font-size: 0.88rem; line-height: 1.45; }
+.can li { padding-left: 14px; position: relative; }
+.can li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 5px; height: 5px; border-radius: 50%; background: var(--accent, #9d8cff); }
+ol { list-style: none; margin: 0; padding: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 10px; }
+.stop { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px 12px; align-items: center; height: 100%; padding: 12px 14px; border-radius: var(--r, 14px); border: 1px solid var(--line, #2b2a52); background: var(--panel, #1b1a3a); transition: border-color 0.15s, background 0.15s; }
+.stop:hover { border-color: var(--line-3, #55528a); background: var(--panel-2, #242347); }
+.stop.here { border-color: var(--accent, #9d8cff); box-shadow: inset 0 0 0 1px var(--accent-line, #9d8cff55); }
+.num { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--panel-3, #302e5a); color: var(--text-2, #cbc6e8); font-family: var(--mono, ui-monospace, monospace); font-size: 0.76rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stop.here .num { background: var(--accent, #9d8cff); color: var(--on-accent, #14112e); }
+.stop.done .num { background: var(--glow-soft, #ffb9381f); color: var(--glow-strong, #ffd27a); box-shadow: inset 0 0 0 1px var(--glow-line, #ffb93859); }
+.label b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--text, #f1eeff); font-size: 0.88rem; font-weight: 600; line-height: 1.3; }
+.label small { display: block; margin-top: 2px; color: var(--muted, #9a94bf); font-size: 0.76rem; font-variant-numeric: tabular-nums; }
+.bar { grid-column: 1 / -1; display: block; height: 3px; border-radius: 99px; background: var(--panel-3, #302e5a); overflow: hidden; }
+.bar > span { display: block; height: 100%; border-radius: 99px; background: var(--glow, #ffb938); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (max-width: 560px) { .top { padding: 18px 16px 0; } .top h2 { font-size: 1.3rem; } li { width: 128px; margin-left: -64px; } }
+@media (max-width: 560px) { .can { padding: 12px 16px; } .top { padding: 18px 16px 14px; } .top h2 { font-size: 1.25rem; } ol { padding: 12px; grid-template-columns: 1fr; } }
 `;
 class KrWorld extends Base {
   static observedAttributes = ["current", "here", "places", "resume-href", "resume-label"];
@@ -192,8 +195,7 @@ class KrWorld extends Base {
   constructor() {
     super();
     this.root = this.attachShadow({ mode: "open" });
-    adopt(this.root, BASE_CSS + BUBBLE_CSS + WORLD_CSS);
-    this.layout = this.layout.bind(this);
+    adopt(this.root, BASE_CSS + WORLD_CSS);
     this.refresh = () => this.isConnected && this.render();
   }
   get places() { return this.#places; }
@@ -201,14 +203,9 @@ class KrWorld extends Base {
   connectedCallback() {
     adoptProp(this, "places");
     this.render();
-    this.ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(this.layout);
-    this.ro?.observe(this);
     window.addEventListener(LANTERN_EVENT, this.refresh);
   }
-  disconnectedCallback() {
-    this.ro?.disconnect();
-    window.removeEventListener(LANTERN_EVENT, this.refresh);
-  }
+  disconnectedCallback() { window.removeEventListener(LANTERN_EVENT, this.refresh); }
   attributeChangedCallback(name) {
     if (!this.isConnected) return;
     if (name === "places") this.#places = jsonAttr(this, "places") ?? this.#places;
@@ -216,89 +213,50 @@ class KrWorld extends Base {
   }
   render() {
     const id = this.getAttribute("current");
-    const world = worldOf(id);
     const road = roadmapById(id);
     const places = this.#places.length ? this.#places : (jsonAttr(this, "places") ?? []);
     this.#places = places;
-    this.style.setProperty("--world", world.hue);
+    this.style.setProperty("--world", worldOf(id).hue);
+    const count = (p) => { const total = Math.max(1, Number(p.total ?? 1)); return [Math.min(total, Math.max(0, Number(p.done ?? 0))), total]; };
     const wanted = this.getAttribute("here");
     let here = places.findIndex((p) => String(p.id) === wanted);
-    if (here < 0) here = places.findIndex((p) => (p.done ?? 0) < (p.total ?? 1));
+    if (here < 0) here = places.findIndex((p) => count(p)[0] < count(p)[1]);
     if (here < 0) here = places.length - 1;
-    this.hereAt = here; // not `here`: that is an attribute, and React writes props to same-named fields
     const mem = summary(read(), Date.now(), id);
-    const allDone = places.length > 0 && places.every((p) => (p.done ?? 0) >= (p.total ?? 1));
+    const done = places.reduce((n, p) => n + count(p)[0], 0), total = places.reduce((n, p) => n + count(p)[1], 0);
+    const allDone = total > 0 && done >= total;
     const href = this.getAttribute("resume-href"), label = this.getAttribute("resume-label");
-    const local = CAST[world.local];
+    const go = (cls) => (href ? `<a class="${cls}" href="${esc(href)}"><span>${esc(label || "Open the next lesson")}</span>${cls === "more" ? "" : ARROW}</a>` : "");
 
-    let say;
-    if (mem.due > 0) say = `${mem.due === 1 ? "One lantern has" : `${mem.due} lanterns have`} gone dim. <button class="relight" type="button">Relight ${mem.due === 1 ? "it" : "them"} first</button>: a minute of recall now saves re-reading later.${href ? ` Then: <a href="${esc(href)}">${esc(label || "continue")}</a>.` : ""}`;
-    else if (allDone) say = `You have walked the whole trail. ${mem.total ? "Your lanterns will dim one by one; I will tell you when." : "Come back any time."}`;
-    else if (href) say = `${here > 0 || (places[here]?.done ?? 0) > 0 ? "Welcome back. Next up:" : `This is ${esc(world.place)}. ${esc(local.name)} is ${esc(local.is)} and lives here. Start with:`} <a href="${esc(href)}">${esc(label || "the first lesson")}</a>`;
-    else say = `This is ${esc(world.place)}. ${esc(local.name)}, ${esc(local.is)}, lives here. Pick any stop: nothing is locked.`;
+    let next;
+    if (mem.due > 0) next = `<p><b>${mem.due} ${mem.due === 1 ? "review is" : "reviews are"} due.</b> A minute of recall now saves re-reading later.</p><button class="kbtn glow relight" type="button">Review now</button>${go("more")}`;
+    else if (allDone) next = `<p><b>Path complete.</b> ${mem.total ? "Reviews come due one at a time; the Review button shows when." : "Every section stays open if you want to go back."}</p>`;
+    else if (href) next = `<p><b>${done > 0 ? "Next up" : "Start here"}</b></p>${go("kbtn primary")}`;
+    else next = `<p>Pick any section. Nothing is locked.</p>`;
 
     const stops = places.map((p, i) => {
-      const total = Math.max(1, Number(p.total ?? 1)), done = Math.min(total, Math.max(0, Number(p.done ?? 0)));
-      const state = done >= total ? "done" : done > 0 ? "part" : "new";
-      const ring = state === "part" ? `<svg class="ring" viewBox="0 0 78 78" aria-hidden="true"><circle cx="39" cy="39" r="36" pathLength="100" stroke-dasharray="${Math.round((done / total) * 100)} 100"/></svg>` : "";
-      const status = state === "done" ? "finished" : total > 1 ? `${done} of ${total} done` : state === "part" ? "started" : "not started";
+      const [d, t] = count(p);
+      const state = d >= t ? "done" : d > 0 ? "part" : "new";
+      const status = state === "done" ? "finished" : t > 1 ? `${d} of ${t} done` : state === "part" ? "started" : "not started";
       return `<li><a class="stop ${state}${i === here ? " here" : ""}" href="${esc(p.href || "#")}"${i === here ? ' aria-current="step"' : ""}>
-        <span class="disc">${i === here ? `<span class="pip">${characterSvg("pip", { size: 52, mood: allDone ? "happy" : "idle" })}</span>` : ""}${ring}${lanternSvg(state === "done" ? 1 : state === "part" ? 0.5 : 0, 30)}<span class="num">${state === "done" ? CHECK : esc(p.num ?? i + 1)}</span></span>
-        <span class="label"><b>${esc(p.title)}</b><small>${total > 1 ? `${done}/${total}` : ""}${total > 1 && p.sub ? " · " : ""}${esc(p.sub ?? "")}</small><span class="sr">, ${status}${i === here ? ", you are here" : ""}</span></span>
+        <span class="num">${state === "done" ? CHECK : esc(String(p.num ?? i + 1).padStart(2, "0"))}</span>
+        <span class="label"><b>${esc(p.title)}</b><small>${t > 1 ? `${d}/${t}` : ""}${t > 1 && p.sub ? " · " : ""}${esc(p.sub ?? "")}</small><span class="sr">, ${status}${i === here ? ", you are here" : ""}</span></span>
+        <span class="bar"><span style="width:${Math.round((d / t) * 100)}%"></span></span>
       </a></li>`;
     });
 
     paint(
       this.root,
-      `<nav class="map" aria-label="${esc(road?.name ?? "Course")} map">
+      `<nav class="map" aria-label="${esc(road?.name ?? "Path")} sections">
         <div class="top">
-          <div><p class="eyebrow">${esc(road?.name ?? "The trail")}</p><h2>${esc(world.place)}</h2>
-            <p class="count">${places.length} ${places.length === 1 ? "stop" : "stops"}${mem.total ? ` · <b>${mem.lit}</b> of ${mem.total} ${mem.total === 1 ? "lantern" : "lanterns"} lit` : ""}</p></div>
-          <div class="g" style="flex:1 1 320px;max-width:540px"><span class="who">${characterSvg("pip", { size: 64, mood: mem.due > 0 ? "think" : allDone ? "happy" : "idle" })}</span><div class="bubble say"><b class="n">Pip</b>${say}</div></div>
-        </div>
-        <div class="trail"><svg class="path" aria-hidden="true"><path class="way"/><path class="walked"/></svg><ol>${stops.join("")}</ol>
-          <span class="goal">${characterSvg(world.local, { size: 58, mood: allDone ? "happy" : "idle" })}</span></div>
+          <div><p class="eyebrow">${esc(road?.name ?? "Path")}</p><h2>Your path</h2>
+            <p class="count">${done} of ${total} ${total === 1 ? "lesson" : "lessons"} done${mem.total ? ` · <b>${mem.lit}</b> of ${mem.total} retained` : ""}</p></div>
+          <div class="next">${next}</div>
+        </div>${road?.outcomes?.length ? `<div class="can"><p class="eyebrow">By the end you can</p><ul>${road.outcomes.map((o) => `<li>${esc(o)}</li>`).join("")}</ul></div>` : ""}
+        <ol>${stops.join("")}</ol>
       </nav>`,
     );
     this.root.querySelector(".relight")?.addEventListener("click", () => window.dispatchEvent(new CustomEvent(REVIEW_OPEN_EVENT, { detail: { world: id } })));
-    this.layout();
-  }
-  /** A serpentine: left to right, then back, so the walk reads as one continuous trail at any width. */
-  layout() {
-    const trail = this.root.querySelector(".trail");
-    if (!trail) return;
-    const items = [...trail.querySelectorAll("li")];
-    const W = trail.clientWidth;
-    if (!W || !items.length) return;
-    const narrow = W < 560;
-    const cell = narrow ? 132 : 164, rowH = narrow ? 150 : 158, padX = narrow ? 6 : 28, top = 86;
-    const cols = Math.max(2, Math.min(6, items.length, Math.floor((W - padX * 2) / cell)));
-    const colW = (W - padX * 2) / cols;
-    const pts = items.map((li, i) => {
-      const r = Math.floor(i / cols), k = i % cols, c = r % 2 ? cols - 1 - k : k;
-      const x = padX + (c + 0.5) * colW, y = top + r * rowH + (c % 2 ? 16 : 0);
-      li.style.left = `${x}px`;
-      li.style.top = `${y}px`;
-      return [x, y];
-    });
-    const rows = Math.ceil(items.length / cols);
-    trail.style.height = `${top + (rows - 1) * rowH + 110}px`;
-    const seg = (a, b) => {
-      if (Math.abs(a[1] - b[1]) > rowH / 2) {
-        const out = a[0] > W / 2 ? 1 : -1, bend = Math.min(colW * 0.42, 70) * out; // a U-turn at the end of a row
-        return `C${a[0] + bend} ${a[1]} ${b[0] + bend} ${b[1]} ${b[0]} ${b[1]}`;
-      }
-      const mx = (a[0] + b[0]) / 2;
-      return `C${mx} ${a[1]} ${mx} ${b[1]} ${b[0]} ${b[1]}`;
-    };
-    const d = (n) => (n < 1 ? "" : `M${pts[0][0]} ${pts[0][1]}` + pts.slice(1, n + 1).map((p, i) => seg(pts[i], p)).join(""));
-    trail.querySelector(".way").setAttribute("d", d(pts.length - 1));
-    trail.querySelector(".walked").setAttribute("d", d(Math.max(0, this.hereAt)));
-    const last = pts[pts.length - 1], goal = trail.querySelector(".goal");
-    const side = (Math.floor((pts.length - 1) / cols) % 2 ? -1 : 1) * (last[0] + 96 > W ? -1 : 1) * (last[0] - 96 < 0 ? -1 : 1);
-    goal.style.left = `${last[0] + 62 * side}px`;
-    goal.style.top = `${last[1] + 30}px`;
-    goal.style.display = cols * colW < 300 ? "none" : "";
   }
 }
 
@@ -346,10 +304,9 @@ export function cuesFromMarkdown(md) {
 /* ---------- <kr-recall> ---------- */
 const CARD_CSS = `
 :host { display: block; }
-.card { border-radius: var(--r-lg, 20px); border: 1px solid var(--glow-line, #ffb93859); background: linear-gradient(180deg, var(--glow-soft, #ffb9381f), transparent 130px), var(--panel, #1b1a3a); padding: 20px 22px 22px; }
-.head { display: flex; align-items: flex-end; gap: 6px; margin-bottom: 14px; }
-.head .bubble { position: relative; margin-bottom: 12px; padding: 10px 14px; border-radius: var(--r-lg, 20px); border-bottom-left-radius: 6px; background: var(--bg-2, #151430); border: 1px solid var(--line-2, #3d3b6c); color: var(--text-2, #cbc6e8); font-size: 0.92rem; line-height: 1.5; }
-.head .bubble b { color: var(--text, #f1eeff); }
+.card { border-radius: var(--r-lg, 20px); border: 1px solid var(--glow-line, #ffb93859); background: var(--panel, #1b1a3a); padding: 22px 24px 24px; }
+.lead { margin: 0 0 14px; color: var(--text-2, #cbc6e8); font-size: 0.92rem; line-height: 1.55; }
+.lead b { display: block; margin-bottom: 2px; color: var(--text, #f1eeff); font-family: var(--display, inherit); font-size: 1.12rem; font-weight: 600; letter-spacing: -0.01em; }
 h3 { margin: 0 0 6px; font-family: var(--display, inherit); font-size: 1.2rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text, #f1eeff); }
 .q { margin: 0 0 12px; color: var(--text, #f1eeff); font-size: 1rem; line-height: 1.5; font-weight: 550; }
 .hint { color: var(--muted, #9a94bf); font-size: 0.82rem; line-height: 1.5; }
@@ -405,21 +362,21 @@ class KrRecall extends Base {
   }
   render() {
     const title = this.getAttribute("title") || "this lesson";
-    const head = (mood, text) => `<div class="head"><span>${characterSvg("pip", { size: 60, mood })}</span><div class="bubble">${text}</div></div>`;
+    const head = (text) => `<p class="lead">${text}</p>`;
     let html;
     if (this.state === "lit") {
-      html = `<div class="lit">${lanternSvg(1, 34)}<p><b>This lantern is lit.</b> Pip will ask you about it again ${whenText(this.item.due, Date.now())}.</p><button class="again" type="button">Recall it now</button></div>`;
+      html = `<div class="lit">${lanternSvg(1, 34)}<p><b>Saved for review.</b> Next recall ${whenText(this.item.due, Date.now())}.</p><button class="again" type="button">Recall it now</button></div>`;
     } else if (this.state === "ask") {
       html =
-        head("think", `<b>Before you go, tell me.</b> Don't scroll back up. Looking at the answer feels like knowing it; pulling it out of your own head is what makes it stay.`) +
+        head(`<b>Before you go: recall it.</b> Don't scroll back up. Re-reading feels like knowing; pulling it out of memory is what makes it stay.`) +
         `<p class="q">In your own words: what is <i>${esc(title)}</i> about, and why does it matter?</p>
-        <label class="hint" for="mine">Type it, or just say it out loud. Nobody checks this but you.</label>
-        <textarea id="mine" placeholder="Explain it the way you would to a friend who missed this lesson…"></textarea>
+        <label class="hint" for="mine">Type it, or say it out loud. Nobody checks this but you.</label>
+        <textarea id="mine" placeholder="Explain it as you would to a colleague who missed this lesson…"></textarea>
         <div class="row"><span class="hint">How sure are you that you have it?</span><button class="kbtn" type="button" data-sure="0">Not sure, show me</button><button class="kbtn primary" type="button" data-sure="1">Sure, show me</button></div>`;
     } else if (this.state === "reveal") {
       const { cues } = this.material();
       html =
-        head("idle", `<b>Now compare.</b> These are the lesson's key points. Be honest with yourself; a miss today is what makes it stick next time.`) +
+        head(`<b>Now compare.</b> These are the lesson's key points. Grade yourself honestly: a miss only brings the lesson back sooner.`) +
         (this.mine ? `<p class="hint">You said</p><p class="mine">${esc(this.mine)}</p>` : "") +
         (cues.length ? `<ul class="cues">${cues.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : `<p class="hint">Scroll back through the lesson and check what you said against it.</p>`) +
         `<div class="row"><span class="hint">Did you have the main points?</span><button class="kbtn" type="button" data-ok="0">I missed some</button><button class="kbtn glow" type="button" data-ok="1">${CHECK} I had it</button></div>`;
@@ -427,12 +384,12 @@ class KrRecall extends Base {
       const when = whenText(this.item.due, Date.now());
       const text = this.ok
         ? this.sure
-          ? `<b>Lantern lit.</b> You knew it and you knew that you knew it. I'll ask you again ${when}, just before it starts to fade.`
-          : `<b>Lantern lit.</b> You had it even though you weren't sure, so trust yourself a little more. I'll ask again ${when}.`
+          ? `<b>Saved for review.</b> You knew it, and you knew that you knew it. Next recall ${when}, just before it starts to fade.`
+          : `<b>Saved for review.</b> You had it without being sure, so trust yourself a little more. Next recall ${when}.`
         : this.sure
-          ? `<b>Lantern lit, a little dim.</b> Being sure and missing it is the most useful miss there is: now you know exactly what to fix. I'll ask again ${when}.`
-          : `<b>Lantern lit, a little dim.</b> That is fine. Skim the points you missed once more; I'll ask again ${when}, and it will be easier.`;
-      html = head(this.ok ? "happy" : "idle", text);
+          ? `<b>Saved, as a confident miss.</b> Being sure and wrong is the most useful miss there is: you now know exactly what to fix. Next recall ${when}.`
+          : `<b>Saved, due again soon.</b> Skim the points you missed once more. Next recall ${when}.`;
+      html = head(text);
     }
     paint(this.root, `<section class="card" aria-label="Recall this lesson">${html}</section>`);
     if (this.state === "lit") this.root.querySelector(".again").addEventListener("click", () => { this.state = "ask"; this.render(); });
@@ -469,7 +426,7 @@ const LANTERN_CSS = `
 .body { padding: 16px; }
 .from { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: var(--muted, #9a94bf); font-size: 0.78rem; }
 .from .tile { border-radius: 7px; flex: none; }
-.from .tile .f { fill: #1c1838; stroke: none; }
+.from .tile .f { fill: var(--bg, #fff); stroke: none; }
 .from .of { margin-left: auto; font-variant-numeric: tabular-nums; }
 .empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 8px 8px; text-align: center; color: var(--text-2, #cbc6e8); font-size: 0.92rem; line-height: 1.5; }
 .empty b { color: var(--text, #f1eeff); font-family: var(--display, inherit); font-size: 1.1rem; }
@@ -514,7 +471,7 @@ class KrLantern extends Base {
     paint(
       this.root,
       `<${tag} class="btn" part="button" ${this.external ? `href="${esc(this.getAttribute("href"))}"` : `type="button" aria-expanded="false" aria-controls="kr-lp" ${pop ? 'popovertarget="kr-lp"' : ""}`}></${tag}>` +
-        (this.external ? "" : `<div class="panel" id="kr-lp" role="dialog" aria-label="Your lanterns" ${pop ? 'popover="auto"' : ""}></div>`),
+        (this.external ? "" : `<div class="panel" id="kr-lp" role="dialog" aria-label="Review" ${pop ? 'popover="auto"' : ""}></div>`),
     );
     this.btn = this.root.querySelector(".btn");
     this.panel = this.root.querySelector(".panel");
@@ -531,7 +488,7 @@ class KrLantern extends Base {
     if (!this.btn) return;
     const c = this.counts();
     this.btn.className = `btn${c.due ? " due" : ""}`;
-    this.btn.title = c.due ? `${c.due} ${c.due === 1 ? "lantern is" : "lanterns are"} dim: recall ${c.due === 1 ? "it" : "them"} now` : "Your lanterns: what you have learned and when to recall it";
+    this.btn.title = c.due ? `${c.due} ${c.due === 1 ? "review is" : "reviews are"} due` : "Review: lessons you have recalled, and when each comes back";
     this.btn.setAttribute("aria-label", c.due ? `Review: ${c.due} due` : "Review");
     this.btn.innerHTML = `${lanternSvg(c.due ? 0.5 : c.total ? 1 : 0, 20)}<span class="label" part="label">Review</span>${c.due ? `<span class="badge">${c.due > 99 ? "99+" : c.due}</span>` : ""}`;
   }
@@ -562,7 +519,7 @@ class KrLantern extends Base {
     this.panel.style.left = `${Math.max(12, Math.min(left, vw - w - 12))}px`;
     this.panel.style.top = `${Math.round(b.bottom + 8)}px`;
   }
-  /** A session is the lanterns due right now, mixed across roadmaps, capped so it stays a few minutes. */
+  /** A session is the lessons due right now, mixed across paths, capped so it stays a few minutes. */
   start() {
     this.queue = dueOf(read(), Date.now());
     this.at = 0;
@@ -572,16 +529,16 @@ class KrLantern extends Base {
   }
   fill() {
     const c = summary(read(), Date.now());
-    const top = `<div class="top">${characterSvg("pip", { size: 44, mood: this.queue.length && this.at >= this.queue.length ? "happy" : "idle" })}<span><b>Your lanterns</b><small>${c.total ? `<i>${c.lit}</i> lit · ${c.due} dim` : "Each one is a lesson you can explain"}</small></span></div>`;
+    const top = `<div class="top">${lanternSvg(c.due ? 0.5 : c.total ? 1 : 0, 30)}<span><b>Review</b><small>${c.total ? `<i>${c.lit}</i> retained · ${c.due} due` : "Lessons you have recalled from memory"}</small></span></div>`;
     const item = this.queue[this.at];
     let body;
     if (!item) {
       const did = this.results.length, good = this.results.filter(Boolean).length;
       body = !c.total
-        ? `<div class="empty">${lanternSvg(0, 44)}<b>No lanterns yet</b><p>Finish a lesson and explain it back to Pip. That lights your first lantern, and Pip will bring it back here just before you would forget it.</p></div>`
+        ? `<div class="empty">${lanternSvg(0, 44)}<b>Nothing to review yet</b><p>Finish a lesson and recall it at the end. It is saved here and comes back just before you would forget it.</p></div>`
         : did
-          ? `<div class="empty">${lanternSvg(1, 44)}<b>${good === did ? "All relit" : `${good} of ${did} relit`}</b><p>${good === did ? "Every one came back." : "The ones you missed come back sooner. That is the system working, not you failing."}${c.due ? ` ${c.due} more ${c.due === 1 ? "is" : "are"} dim when you want ${c.due === 1 ? "it" : "them"}.` : c.next ? ` The next one dims ${whenText(c.next, Date.now())}.` : ""}</p>${c.due ? '<button class="kbtn primary" type="button" data-more>Keep going</button>' : ""}</div>`
-          : `<div class="empty">${lanternSvg(1, 44)}<b>Every lantern is lit</b><p>Nothing to recall right now.${c.next ? ` The next one dims ${whenText(c.next, Date.now())}.` : ""} Go learn something new.</p></div>`;
+          ? `<div class="empty">${lanternSvg(1, 44)}<b>${good === did ? "All recalled" : `${good} of ${did} recalled`}</b><p>${good === did ? "Every one came back." : "The ones you missed come back sooner. That is the schedule working."}${c.due ? ` ${c.due} more ${c.due === 1 ? "is" : "are"} due when you want ${c.due === 1 ? "it" : "them"}.` : c.next ? ` The next review is ${whenText(c.next, Date.now())}.` : ""}</p>${c.due ? '<button class="kbtn primary" type="button" data-more>Keep going</button>' : ""}</div>`
+          : `<div class="empty">${lanternSvg(1, 44)}<b>Nothing due</b><p>${c.next ? `The next review is ${whenText(c.next, Date.now())}.` : "Nothing is scheduled yet."}</p></div>`;
     } else {
       const road = roadmapById(item.w);
       const pair = item.q?.length ? item.q[(item.n ?? 0) % item.q.length] : null;
@@ -619,7 +576,7 @@ const WIDE_CSS = `
 :host { display: contents; }
 dialog { box-sizing: border-box; width: min(430px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); margin: auto; padding: 20px; overflow: auto; border-radius: var(--r-lg, 20px); border: 1px solid var(--line-2, #3d3b6c); background: var(--panel, #1b1a3a); color: var(--text, #f1eeff); box-shadow: var(--shadow, 0 18px 50px rgba(0,0,0,.45)); font-family: var(--font, system-ui, sans-serif); }
 dialog::backdrop { background: color-mix(in srgb, var(--bg, #100f24) 90%, transparent); backdrop-filter: blur(6px); }
-h2 { margin: 12px 0 6px; font-family: var(--display, inherit); font-size: 1.3rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+h2 { margin: 0 0 6px; font-family: var(--display, inherit); font-size: 1.3rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
 p { margin: 0 0 16px; color: var(--text-2, #cbc6e8); font-size: 0.94rem; line-height: 1.55; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; }
 .row > * { flex: 1 1 150px; text-align: center; }
@@ -644,7 +601,7 @@ class KrDesktopOnly extends Base {
     const back = this.getAttribute("back-href");
     paint(
       this.root,
-      `<dialog aria-labelledby="t">${characterSvg("pip", { size: 64, mood: "think" })}<h2 id="t">${esc(what)} needs a bigger screen</h2>` +
+      `<dialog aria-labelledby="t"><h2 id="t">${esc(what)} needs a bigger screen</h2>` +
         `<p>It is built for a wide window and a mouse: panels side by side and things to drag. Open this page on a laptop or desktop. The lessons and simulations work fine on this screen.</p>` +
         `<div class="row">${back ? `<a class="kbtn primary" href="${esc(back)}">${esc(this.getAttribute("back-label") || "Back to the lessons")}</a>` : ""}<button class="kbtn" type="button">Show it anyway</button></div></dialog>`,
     );

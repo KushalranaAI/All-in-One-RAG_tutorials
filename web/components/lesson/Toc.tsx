@@ -1,66 +1,89 @@
 "use client";
-// "On this page" outline with scroll-spy. Reads the headings from the rendered lesson, so it always matches the content.
-import { useEffect, useState } from "react";
+// "On this page": the lesson's sections (known on the server, so the list is in the first paint) and, under the
+// first one, the lesson text's own headings (read from the rendered page). It follows the scroll position.
+import { useEffect, useMemo, useRef, useState } from "react";
 
-type Heading = { id: string; text: string; level: number };
+export type TocSection = { id: string; label: string };
 
-export default function Toc({ rootId }: { rootId: string }) {
-  const [items, setItems] = useState<Heading[]>([]);
-  const [active, setActive] = useState("");
+const LINE = 140; // px from the top of the window: the section crossing this line is the current one
+
+export default function Toc({ sections, proseId, onActive }: { sections: TocSection[]; proseId: string; onActive?: (id: string) => void }) {
+  const [subs, setSubs] = useState<TocSection[]>([]);
+  const [active, setActive] = useState(sections[0]?.id ?? "");
+  const nav = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const root = document.getElementById(rootId);
+    const root = document.getElementById(proseId);
     if (!root) return;
     const scan = () => {
-      const seen = new Set<string>();
-      const found: Heading[] = [];
-      root.querySelectorAll<HTMLElement>("h2, h3").forEach((h, i) => {
+      const seen = new Set(sections.map((s) => s.id));
+      const found: TocSection[] = [];
+      root.querySelectorAll<HTMLElement>("h2").forEach((h, i) => {
         const clone = h.cloneNode(true) as HTMLElement;
         clone.querySelectorAll(".katex-mathml").forEach((n) => n.remove());
-        const text = clone.textContent?.trim() ?? "";
-        if (!text) return;
-        let id = h.id || text.toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-") || `section-${i}`;
+        const label = clone.textContent?.trim() ?? "";
+        if (!label) return;
+        let id = h.id || label.toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-") || `section-${i}`;
         while (seen.has(id)) id += "-x";
         seen.add(id);
         h.id = id;
-        h.style.scrollMarginTop = "88px";
-        found.push({ id, text, level: h.tagName === "H2" ? 2 : 3 });
+        h.style.scrollMarginTop = "128px";
+        found.push({ id, label });
       });
-      setItems(found);
+      setSubs((old) => (JSON.stringify(old) === JSON.stringify(found) ? old : found));
     };
     scan();
     const mo = new MutationObserver(scan);
     mo.observe(root, { childList: true, subtree: true });
     return () => mo.disconnect();
-  }, [rootId]);
+  }, [proseId, sections]);
+
+  const items = useMemo(
+    () => [...sections.slice(0, 1).map((s) => ({ ...s, sub: false })), ...subs.map((s) => ({ ...s, sub: true })), ...sections.slice(1).map((s) => ({ ...s, sub: false }))],
+    [sections, subs],
+  );
 
   useEffect(() => {
-    if (!items.length) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActive(visible[0].target.id);
-      },
-      { rootMargin: "-80px 0px -70% 0px" },
-    );
-    items.forEach((h) => {
-      const el = document.getElementById(h.id);
-      if (el) io.observe(el);
-    });
-    return () => io.disconnect();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      let current = items[0]?.id ?? "";
+      for (const it of items) {
+        const el = document.getElementById(it.id);
+        if (el && el.getBoundingClientRect().top <= LINE) current = it.id;
+      }
+      // a short last section never reaches the line, so the end of the page counts as the last one
+      if (window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = items[items.length - 1]?.id ?? current;
+      setActive(current);
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(frame);
+    };
   }, [items]);
 
-  if (items.length < 3) return null;
+  useEffect(() => {
+    // a heading inside the lesson text counts as the first section
+    onActive?.(sections.some((s) => s.id === active) ? active : (sections[0]?.id ?? active));
+    // narrow screens: the list is a strip that scrolls sideways, so keep the current link in view
+    const el = nav.current;
+    const link = el?.querySelector("a.active");
+    if (el && link) el.scrollLeft += link.getBoundingClientRect().left - el.getBoundingClientRect().left - 8;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active]);
+
   return (
-    <nav className="toc" aria-label="On this page">
+    <nav className="toc" aria-label="On this page" ref={nav}>
       <div className="toc-title">On this page</div>
       <ul>
         {items.map((h) => (
-          <li key={h.id} className={h.level === 3 ? "sub" : ""}>
-            <a href={`#${h.id}`} className={active === h.id ? "active" : ""} aria-current={active === h.id ? "location" : undefined}
-               onClick={(e) => { e.preventDefault(); document.getElementById(h.id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); setActive(h.id); }}>
-              {h.text}
-            </a>
+          <li key={h.id} className={h.sub ? "sub" : ""}>
+            <a href={`#${h.id}`} className={active === h.id ? "active" : ""} aria-current={active === h.id ? "location" : undefined}>{h.label}</a>
           </li>
         ))}
       </ul>

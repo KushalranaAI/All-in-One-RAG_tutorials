@@ -16,7 +16,7 @@ export default function Credit() {
     <footer className="credit">
       <span className="credit-text">
         <span className="credit-wide">Built by </span><a href={BRAND.links[0].href} target="_blank" rel="noopener noreferrer me">{BRAND.name}</a>
-        {" · "}<span className="credit-wide">Part of </span><a href={FAMILY.hub} title={`${FAMILY.name}: every roadmap by ${FAMILY.author}`}>{FAMILY.name}</a>
+        {" · "}<span className="credit-wide">Part of </span><a href={FAMILY.hub} title={`${FAMILY.name}: every path by ${FAMILY.author}`}>{FAMILY.name}</a>
       </span>
       <nav className="credit-links" aria-label={`${BRAND.name} on the web`}>
         {BRAND.links.map((l) => (

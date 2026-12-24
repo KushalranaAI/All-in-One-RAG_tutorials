@@ -1,7 +1,7 @@
 /* ==========================================================================
-   RAG in 30 Days
-   Tokens and shared components come from design/tokens.css and design/base.css (same files as System Learn,
-   AI Engineer Path and LLM 1 -> 100). This file adds only what is specific to this app: lessons, widgets,
+   Kuna Learn · RAG
+   Tokens and shared components come from design/tokens.css and design/base.css (the same files as every other
+   Kuna Learn path). This file adds only what is specific to this app: lessons, widgets,
    the lab, quizzes and the AI panel. The names below are the old RAG token names, kept as aliases of the
    shared ones so every component here follows the shared palette.
    ========================================================================== */
@@ -72,8 +72,6 @@ button { cursor: pointer; }
 .clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--brand-solid) 55%, transparent); outline-offset: 2px; border-radius: 6px; }
-.hosted-banner { padding: 8px 20px; font-size: 0.85rem; text-align: center; background: var(--brand-soft); color: var(--text-2); border-bottom: 1px solid var(--border); }
-.hosted-banner a { font-weight: 600; }
 .skip-link { position: absolute; left: 12px; top: -60px; z-index: 200; background: var(--brand-solid); color: #fff; padding: 8px 14px; border-radius: 8px; }
 .skip-link:focus { top: 10px; }
 ::selection { background: color-mix(in srgb, var(--brand-solid) 30%, transparent); }
@@ -117,10 +115,10 @@ button { cursor: pointer; }
 
 .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 0.76rem; font-weight: 600; line-height: 1; padding: 5px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); white-space: nowrap; }
 .pill.accent { background: var(--brand-soft); color: var(--brand); }
-.pill.good, .pill.beginner { background: var(--good-soft); color: var(--good); }
-.pill.warn, .pill.intermediate { background: var(--warn-soft); color: var(--warn); }
+.pill.good { background: var(--good-soft); color: var(--good); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
 .pill.capstone { background: var(--brand-solid); color: var(--on-brand); }
-.pill.bad, .pill.advanced { background: var(--bad-soft); color: var(--bad); }
+.pill.bad { background: var(--bad-soft); color: var(--bad); }
 
 .notice { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; margin: 12px 0; font-size: 0.9rem; background: var(--surface-2); color: var(--text-2); }
 .notice .icon { margin-top: 2px; }
@@ -207,11 +205,16 @@ body.resizing iframe { pointer-events: none; }
   .ai-panel { position: fixed; top: 0; right: 0; bottom: 0; height: auto; width: min(100vw, var(--ai-w)); z-index: 60; box-shadow: var(--shadow-lg); animation: slide-in 0.25s var(--ease); }
 }
 @keyframes slide-in { from { transform: translateX(30px); opacity: 0; } }
-/* six sections plus the Roadmaps and Review buttons: the search box shrinks to its icon and the bar tightens before the brand has to wrap */
+/* six sections plus the Paths and Review buttons: the search box shrinks to its icon and the bar tightens before the brand has to wrap */
 @media (max-width: 1600px) {
   .nav .search-btn { min-width: 0; width: 36px; padding: 0; justify-content: center; }
   .nav .search-btn span, .nav .search-btn kbd { display: none; }
   .app .nav { gap: 12px; }
+}
+/* between the icon-only bar (base.css, 1180px) and the full bar: the longer brand needs the labels hidden a little longer */
+@media (min-width: 1181px) and (max-width: 1365px) {
+  .nav-label { display: none; }
+  .ai-chip .nav-label { display: inline; }
 }
 @media (max-width: 1000px) {
   .nav .menu-btn { display: inline-grid; }
@@ -235,7 +238,6 @@ body.resizing iframe { pointer-events: none; }
 section + section { margin-top: 8px; }
 
 /* ---------------------------------------------------------------- prose (lesson text) */
-.prose { font-size: 1.04rem; line-height: 1.75; color: var(--text); max-width: 74ch; }
 .prose > :first-child { margin-top: 0; }
 .prose h1 { font-size: 1.8rem; margin: 2em 0 0.5em; }
 .prose h2 { font-size: 1.5rem; margin: 2.2em 0 0.6em; padding-bottom: 0.35em; border-bottom: 1px solid var(--border); }
@@ -271,7 +273,7 @@ pre { background: var(--code-bg); color: var(--code-text); border-radius: var(--
 pre code { background: none; padding: 0; }
 .diagram-wrap, .diagram-fig { min-width: 0; max-width: 100%; }
 .diagram-fig { margin: 1.2em 0; }
-.dashboard > *, .main > *, .step-panel > * { min-width: 0; }
+.dashboard > *, .main > *, .lesson-flow > * { min-width: 0; }
 .diagram { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; overflow-x: auto; scrollbar-width: thin; }
 .diagram-svg { margin: 0 auto; }
 .diagram-svg svg { display: block; width: 100%; max-width: none !important; height: auto; }
@@ -282,42 +284,54 @@ pre code { background: none; padding: 0; }
 .diagram-close { position: sticky; top: 0; float: right; z-index: 1; background: var(--surface-2); }
 
 /* ---------------------------------------------------------------- lesson flow */
-.stepper { display: flex; gap: 6px; overflow-x: auto; padding: 6px; margin: 4px 0 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; scrollbar-width: none; position: sticky; top: calc(var(--topbar-h) + 8px); z-index: 20; box-shadow: var(--shadow-sm); }
-.stepper::-webkit-scrollbar { display: none; }
-.step { display: inline-flex; align-items: center; gap: 8px; flex: none; padding: 8px 14px; border: none; background: transparent; color: var(--muted); border-radius: 11px; font-size: 0.9rem; font-weight: 600; transition: background 0.15s, color 0.15s; }
-.step:hover { background: var(--surface-2); color: var(--text); }
-.step.active { background: var(--brand-solid); color: var(--on-brand); }
-.step-num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 0.74rem; background: var(--surface-3); color: var(--text-2); }
-.step.active .step-num { background: rgb(255 255 255 / 0.25); color: #fff; }
-.step.seen .step-num { background: var(--good-soft); color: var(--good); }
-.step-icon { display: none; }
-@container content (min-width: 960px) { .step-icon { display: inline-block; } .step-num { display: none; } }
-.step-panel { outline: none; min-height: 240px; animation: rise 0.25s var(--ease); }
-.step-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); }
-.step-nav .finish { display: flex; gap: 8px; }
+/* One page per lesson: the sections are stacked in reading order, and "On this page" (.toc) links to each. */
+.lesson-flow > section { margin-top: 48px; scroll-margin-top: calc(var(--topbar-h) + 72px); }
+.lesson-flow > section:first-of-type { margin-top: 0; }
+.flow-title { font-size: 1.5rem; margin: 0 0 0.6em; padding-bottom: 0.35em; border-bottom: 1px solid var(--border); }
+/* what a reader wants to know before the text: why, what comes before, where it is used */
+.lesson-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px; margin: 0 0 28px; padding: 14px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); font-size: 0.93rem; line-height: 1.55; overflow-wrap: anywhere; scroll-margin-top: calc(var(--topbar-h) + 72px); }
+.lesson-facts dt { padding-top: 3px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+.lesson-facts dd { margin: 0; min-width: 0; }
+.lesson-facts ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.lesson-facts .prose { font-size: inherit; line-height: inherit; }
+.lesson-facts .prose p { margin: 0; }
+@media (max-width: 640px) {
+  .lesson-facts { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .lesson-facts dd + dt { margin-top: 8px; }
+}
+.lesson-end { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 12px; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); }
 .up-next { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; }
 .up-next a { display: inline-flex; align-items: center; gap: 8px; }
 .prevnext { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 48px; }
 .prevnext .link-card { padding: 16px 18px; }
 .prevnext .link-card:hover { border-color: var(--brand-solid); }
 
-.with-toc { display: block; }
-.toc { display: none; }
+/* "On this page": a sticky strip under the title on narrow screens, a right-hand column on wide ones */
+.toc { position: sticky; top: calc(var(--topbar-h) + 8px); z-index: 20; display: flex; overflow-x: auto; scrollbar-width: none; margin: 4px 0 24px; padding: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-sm); font-size: 0.88rem; }
+.toc::-webkit-scrollbar { display: none; }
+.toc-title, .toc li.sub { display: none; }
+.toc ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; }
+.toc li a { display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 10px; color: var(--muted); font-weight: 600; white-space: nowrap; text-decoration: none; }
+.toc li a:hover { color: var(--text); background: var(--surface-2); }
+.toc li a.active { color: var(--brand); background: var(--brand-soft); }
 @container content (min-width: 1020px) {
   .with-toc { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 40px; align-items: start; }
-  .toc { display: block; position: sticky; top: calc(var(--topbar-h) + 84px); max-height: calc(100vh - 160px); overflow-y: auto; font-size: 0.84rem; scrollbar-width: thin; }
+  .with-toc > .lesson-flow { grid-column: 1; grid-row: 1; }
+  .toc { grid-column: 2; grid-row: 1; display: block; top: calc(var(--topbar-h) + 24px); max-height: calc(100vh - var(--topbar-h) - 48px); overflow: hidden auto; scrollbar-width: thin; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; font-size: 0.84rem; }
+  .toc-title { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px; }
+  .toc ul { display: block; border-left: 1px solid var(--border); }
+  .toc li.sub { display: block; }
+  .toc li a { display: block; min-height: 0; padding: 4px 12px; margin-left: -1px; border-left: 2px solid transparent; border-radius: 0; font-weight: 400; white-space: normal; line-height: 1.4; }
+  .toc li.sub a { padding-left: 24px; font-size: 0.8rem; }
+  .toc li a:hover, .toc li a.active { background: none; }
+  .toc li a.active { border-left-color: var(--brand-solid); font-weight: 600; }
+  .lesson-flow > section, .lesson-facts { scroll-margin-top: calc(var(--topbar-h) + 20px); }
 }
-.toc-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px; }
-.toc ul { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--border); }
-.toc li a { display: block; padding: 4px 12px; margin-left: -1px; border-left: 2px solid transparent; color: var(--muted); line-height: 1.4; text-decoration: none; }
-.toc li.sub a { padding-left: 24px; font-size: 0.8rem; }
-.toc li a:hover { color: var(--text); }
-.toc li a.active { color: var(--brand); border-left-color: var(--brand-solid); font-weight: 600; }
 
 .info-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); margin: 4px 0 8px; }
 .info-grid > *, .card, .grid > * { min-width: 0; }
 .overview-card, .prose { overflow-wrap: anywhere; }
-.overview-card.wide { grid-column: 1 / -1; background: linear-gradient(135deg, var(--brand-soft), transparent 70%), var(--surface); }
+.overview-card.wide { grid-column: 1 / -1; background: var(--surface); }
 .overview-card h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
 .overview-card p:last-child, .overview-card ul { margin-bottom: 0; }
 .overview-card ul { padding-left: 1.2em; }
@@ -363,7 +377,7 @@ pre code { background: none; padding: 0; }
 .ring-big small { font-size: 1rem; font-weight: 600; color: var(--muted); }
 .section-progress .ring-big { font-size: 1.5rem; }
 .section-progress .ring-big small { font-size: 0.85rem; }
-.ai-promo { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 8px 0; background: linear-gradient(120deg, var(--brand-soft), transparent 60%), var(--surface); }
+.ai-promo { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 8px 0; background: var(--surface); }
 .ai-promo > div { flex: 1; min-width: 240px; }
 .part-card .part-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 .how { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
@@ -604,7 +618,7 @@ pre code { background: none; padding: 0; }
 .toaster { position: fixed; z-index: 120; left: 50%; bottom: 20px; transform: translateX(-50%); display: grid; gap: 8px; width: min(520px, calc(100vw - 24px)); pointer-events: none; }
 .toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-radius: 14px; background: var(--text); color: var(--bg); box-shadow: var(--shadow-lg); animation: rise 0.25s var(--ease); font-size: 0.92rem; }
 .toast > span { flex: 1; }
-.toast.good > .icon:first-child { color: #4ade80; }
+.toast.good > .icon:first-child { color: var(--good); }
 .toast.bad > .icon:first-child { color: #f87171; }
 .toast .icon-btn { color: inherit; opacity: 0.7; }
 .toast .icon-btn:hover { background: rgb(128 128 128 / 0.3); opacity: 1; }
@@ -612,13 +626,13 @@ pre code { background: none; padding: 0; }
 .toast-action:hover { background: rgb(128 128 128 / 0.45); }
 
 @media print {
-  .sidebar, .topbar, .ai-panel, .stepper, .step-nav, .toaster { display: none !important; }
+  .sidebar, .topbar, .ai-panel, .toc, .lesson-end, .toaster { display: none !important; }
   .app { display: block; }
   .main { padding: 0; max-width: none; }
 }
 
 /* ==========================================================================
-   RAG in 30 Days additions. Same tokens and vocabulary as above.
+   Additions for this path. Same tokens and vocabulary as above.
    ========================================================================== */
 .day-no { display: inline-block; min-width: 1.9em; margin-right: 4px; font: 600 0.74rem var(--mono); color: var(--muted); }
 .nav-section li a.active .day-no { color: inherit; }
@@ -683,9 +697,6 @@ pre code { background: none; padding: 0; }
 
 /* lesson + week pages */
 .day-badge { display: inline-block; vertical-align: 0.3em; margin-right: 12px; padding: 4px 10px; border-radius: 10px; background: var(--brand-soft); color: var(--brand); font: 700 0.95rem var(--mono); letter-spacing: 0; }
-.overview-goal { font-size: 1.15rem; font-weight: 600; color: var(--text); margin: 0 0 8px; }
-.how-today { margin: 0; padding-left: 1.3em; }
-.how-today li { margin: 0.3em 0; }
 .week-flow { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 4px 0 16px; max-width: 72ch; }
 .week-flow li { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; color: var(--text-2); }
 .week-flow li:not(:last-child)::after { content: "→"; color: var(--muted); }
@@ -707,7 +718,7 @@ details.module:target { border-color: var(--brand-solid); box-shadow: 0 0 0 1px 
 .run-cmdline .chip-btn { background: rgb(255 255 255 / 0.06); border-color: transparent; color: #c3cbdd; }
 .run-cmdline .chip-btn:hover { background: rgb(255 255 255 / 0.12); color: #fff; }
 
-/* phone: the nav sheds the streak chip and tightens, so it never overflows, even with the outline button on lessons.
+/* phone: the nav sheds the progress link and tightens, so it never overflows, even with the outline button on lessons.
    ".app .nav" outranks base.css's own 640px rule, which loads after this file. */
 @media (max-width: 560px) {
   .nav .nav-progress { display: none; }
@@ -726,7 +737,7 @@ details.module:target { border-color: var(--brand-solid); box-shadow: 0 0 0 1px 
 .imap-legend li { display: inline-flex; align-items: center; gap: 6px; }
 .imap-legend i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
 .imap-body { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 14px; align-items: start; }
-.imap-canvas { padding: 12px 12px 8px; background: radial-gradient(circle at 80% 0%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 55%), var(--bg-2); background-image: radial-gradient(circle at 80% 0%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 55%), radial-gradient(var(--grid) 1.2px, transparent 1.2px); background-size: auto, 22px 22px; overflow: hidden; }
+.imap-canvas { padding: 12px 12px 8px; background: var(--bg-2); background-image: ; background-size: auto, 22px 22px; overflow: hidden; }
 .imap-scroll { overflow-x: auto; }
 .imap-svg { display: block; width: 100%; height: auto; }
 .imap-hint { display: flex; gap: 6px; align-items: center; margin: 6px 4px 2px; }
@@ -931,7 +942,7 @@ details.module:target { border-color: var(--brand-solid); box-shadow: 0 0 0 1px 
 .widget-frame > header, .widget-head { flex-wrap: wrap; }
 .imap-swipe { display: none; }
 @media (max-width: 900px) {
-  .step, .lab-item, .filter-chip, .app .chip-btn, .app .btn.sm, .app .segmented button, .tk-flow button { min-height: 40px; }
+  .lab-item, .filter-chip, .app .chip-btn, .app .btn.sm, .app .segmented button, .tk-flow button { min-height: 40px; }
   .nav-section li a { min-height: 40px; align-items: center; }
   .app .nav nav a, .app .nav .brand, .app .nav .ai-chip, .app .nav .nav-progress { min-height: 40px; }
   .app .nav .search-btn { height: 40px; }
@@ -947,12 +958,7 @@ details.module:target { border-color: var(--brand-solid); box-shadow: 0 0 0 1px 
   .sim-input input, .pipeline summary { min-height: 40px; }
   .lab-search { height: 40px; }
   .lab-search input { align-self: stretch; }
-  .step-nav { flex-wrap: wrap; }
   .card.milestone { display: grid; } /* base.css sets .card to block, which ran the title into the description */
-}
-@media (max-width: 1000px) {
-  /* the hosted banner pushes the top bar down, so the course drawer starts at the top of the screen instead of under it */
-  .hosted-banner ~ .app-body .outline { top: 0; }
 }
 @media (max-width: 760px) {
   .tk { grid-template-columns: minmax(0, 1fr); }
@@ -966,3 +972,7 @@ details.module:target { border-color: var(--brand-solid); box-shadow: 0 0 0 1px 
   .app .nav .icon-btn { width: 36px; }
   .prevnext { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* the brand: "Kuna Learn" in the title weight, this path's name beside it in a quieter one */
+.brand-name { white-space: nowrap; }
+.brand .brand-path { margin-left: 2px; font: 500 0.9rem var(--font); letter-spacing: 0; color: var(--muted); }

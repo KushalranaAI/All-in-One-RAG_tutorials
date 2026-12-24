@@ -50,6 +50,8 @@ function listItems(md: string): string[] {
 
 const stripMd = (s: string) => s.replace(/\*\*|__|`/g, "").replace(/(^|\W)[*_]([^*_]+)[*_](?=\W|$)/g, "$1$2").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").trim();
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
+/** Reading time from the prose word count at 220 words a minute (design/WRITING.md). Code blocks are not prose. */
+export const readMinutes = (md: string) => Math.max(1, Math.ceil(words(md.replace(/```[\s\S]*?```/g, " ")) / 220));
 
 // ------------------------------------------------------------------------------------ runnable commands
 
@@ -148,7 +150,7 @@ export type LessonMeta = {
   topic: string; // from the README table
   build: string; // "You build" from the README table
   level: string;
-  minutes: number;
+  minutes: number; // the whole day: reading, running the code and one exercise (readMinutes is the reading alone)
 };
 
 export type Lesson = LessonMeta & {
@@ -173,9 +175,10 @@ function parseLesson(section: string, week: number, row: WeekRow | undefined, sl
   const md = read(path.join(/*turbopackIgnore: true*/ dir, "README.md"));
   if (!md) return null;
   const { title, intro, parts } = sections(md);
-  const goal = /\*\*Goal:\*\*\s*(.+)/.exec(intro)?.[1].trim() ?? "";
+  const GOAL = /\*\*Goal:\*\*\s*([\s\S]+?)(?=\n\s*\n|$)/; // to the end of its paragraph: some READMEs wrap the goal onto a second line
+  const goal = GOAL.exec(intro)?.[1].replace(/\s+/g, " ").trim() ?? "";
   const learn = parts.filter((p) => !isRun(p.heading) && !isExercises(p.heading));
-  const introRest = intro.replace(/\*\*Goal:\*\*.*\n?/, "").trim();
+  const introRest = intro.replace(GOAL, "").trim();
   const body = [introRest, joinParts(learn)].filter(Boolean).join("\n\n");
   const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".py")).sort().map((f) => `days/${slug}/${f}`) : [];
   const library = [...new Set([...md.matchAll(/\b((?:rag_common|mcp_servers)\/\w+\.py)\b/g)].map((m) => m[1]))].filter((f) => fs.existsSync(path.join(/*turbopackIgnore: true*/ ROOT, f)));

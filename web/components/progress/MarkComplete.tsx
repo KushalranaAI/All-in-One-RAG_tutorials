@@ -1,9 +1,9 @@
 "use client";
-import { useProgress, setDone, streak, progressStore } from "@/lib/progress";
+import { useProgress, setDone } from "@/lib/progress";
 import { toast } from "@/lib/toast";
 import Icon from "../ui/Icon";
 
-/** Toggle a lesson / project as complete, with a small celebration and a pointer to what's next. */
+/** Toggle a lesson / project as complete, with a pointer to what is next. */
 export default function MarkComplete({
   id,
   noun = "lesson",
@@ -25,8 +25,7 @@ export default function MarkComplete({
       onClick={() => {
         setDone(id, !done);
         if (!done) {
-          const s = streak(progressStore.get());
-          toast(`${noun[0].toUpperCase() + noun.slice(1)} complete${s.current > 1 ? ` · ${s.current}-day streak` : ""}. Nice work!`, {
+          toast(`${noun[0].toUpperCase() + noun.slice(1)} complete.`, {
             action: next ? { label: `Next: ${next.title}`, href: next.href } : undefined,
           });
         }

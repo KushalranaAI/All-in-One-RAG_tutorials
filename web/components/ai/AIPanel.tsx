@@ -1,5 +1,5 @@
 "use client";
-// The AI tutor: a panel docked beside the lesson. Knows which page/step you are on and can be asked about a
+// Ask AI: a panel docked beside the lesson. Knows which page/step you are on and can be asked about a
 // selection, a code block, a visual or a whole lesson.
 import { useEffect, useRef, useState } from "react";
 import { type Msg, saveThread, chatStore } from "@/lib/ai/chats";
@@ -150,7 +150,7 @@ export default function AIPanel() {
   const saveToNotes = (content: string) => {
     if (!ai.page.noteId) return;
     const existing = progressStore.get().notes[ai.page.noteId] ?? "";
-    setNote(ai.page.noteId, `${existing}${existing ? "\n\n" : ""}**AI tutor:**\n${content}`);
+    setNote(ai.page.noteId, `${existing}${existing ? "\n\n" : ""}**Ask AI:**\n${content}`);
     toast("Saved to your notes for this lesson", { tone: "info" });
   };
 
@@ -158,12 +158,12 @@ export default function AIPanel() {
   const lastAssistant = messages.length - 1;
 
   return (
-    <aside className="ai-panel" aria-label="AI tutor" hidden={!ai.open}>
+    <aside className="ai-panel" aria-label="Ask AI" hidden={!ai.open}>
       <div
         className="ai-resize"
         role="separator"
         aria-orientation="vertical"
-        aria-label="Resize the AI tutor. Drag, or use the left and right arrow keys; double-click to reset."
+        aria-label="Resize the Ask AI panel. Drag, or use the left and right arrow keys; double-click to reset."
         aria-valuemin={MIN_WIDTH}
         aria-valuemax={MAX_WIDTH}
         aria-valuenow={ai.expanded ? EXPANDED_WIDTH : ai.width}
@@ -197,7 +197,7 @@ export default function AIPanel() {
         <div className="ai-title">
           <Icon name="sparkles" size={18} />
           <div>
-            <b>AI tutor</b>
+            <b>Ask AI</b>
             <button type="button" className="ai-model" onClick={() => ai.setView(ai.view === "settings" ? "chat" : "settings")} title="AI settings">
               {ready ? `${provider.label} · ${connection.model}` : "Not connected"}
             </button>
@@ -209,13 +209,13 @@ export default function AIPanel() {
               <Icon name="trash" />
             </button>
           )}
-          <button type="button" className={`icon-btn ${ai.expanded ? "on" : ""}`} onClick={ai.toggleExpanded} aria-pressed={ai.expanded} aria-label={ai.expanded ? "Make the AI tutor narrower" : "Expand the AI tutor"} title={ai.expanded ? "Narrower" : "Expand for tables and code"}>
+          <button type="button" className={`icon-btn ${ai.expanded ? "on" : ""}`} onClick={ai.toggleExpanded} aria-pressed={ai.expanded} aria-label={ai.expanded ? "Make the Ask AI panel narrower" : "Expand the Ask AI panel"} title={ai.expanded ? "Narrower" : "Expand for tables and code"}>
             <Icon name="expand" />
           </button>
           <button type="button" className={`icon-btn ${ai.view === "settings" ? "on" : ""}`} onClick={() => ai.setView(ai.view === "settings" ? "chat" : "settings")} aria-label="AI settings" title="AI settings">
             <Icon name="sliders" />
           </button>
-          <button type="button" className="icon-btn" onClick={ai.closePanel} aria-label="Close AI tutor" title="Close (Ctrl+/)">
+          <button type="button" className="icon-btn" onClick={ai.closePanel} aria-label="Close Ask AI" title="Close (Ctrl+/)">
             <Icon name="x" />
           </button>
         </div>
@@ -239,7 +239,7 @@ export default function AIPanel() {
             {!ready && status !== "locked" && (
               <div className="ai-empty card">
                 <div className="ai-empty-icon"><Icon name="sparkles" size={22} /></div>
-                <h3>Connect an AI to get a tutor</h3>
+                <h3>Connect a model to use Ask AI</h3>
                 <p className="muted">
                   Use a free model running on your own computer (Ollama), or add a Claude, OpenAI or Gemini key. Everything stays in this browser.
                 </p>
@@ -340,7 +340,7 @@ export default function AIPanel() {
                   }
                   if (e.key === "Escape") ai.closePanel();
                 }}
-                aria-label="Message to the AI tutor"
+                aria-label="Message to Ask AI"
               />
               {streaming ? (
                 <button type="button" className="btn primary round" onClick={stop} aria-label="Stop generating">
